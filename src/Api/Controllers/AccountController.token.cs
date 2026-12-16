@@ -24,8 +24,7 @@ partial class AccountController {
         CancellationToken token = default
     ) {
         try {
-            var userId = this.GetUserId();
-            var models = await userTokenRepo.SearchAsync(model, userId!, token);
+            var models = await userTokenRepo.SearchAsync(model, User, token);
             return models;
         }
         catch (Exception ex) {
@@ -39,7 +38,7 @@ partial class AccountController {
     [Authorize]
     public async Task<ActionResult<AppUserTokenModel>> GetById([FromRoute]long id, CancellationToken token = default) {
         try {
-            var model = await userTokenRepo.GetTokenForUserAsync(id, this.GetUserId()!, token);
+            var model = await userTokenRepo.GetTokenForUserAsync(id, User, token);
             if (model == null) {
                 return NotFound();
             }
@@ -59,11 +58,7 @@ partial class AccountController {
         CancellationToken token = default
     ) {
         try {
-            var user = await userMgr.FindByIdAsync(this.GetUserId()!);
-            if (user == null) {
-                return BadRequest("Invalid user !");
-            }
-            await userTokenRepo.SaveTokenForUserAsync(model, user, token);
+            await userTokenRepo.SaveTokenForUserAsync(model, User, token);
             return model;
         }
         catch (Exception ex) {
@@ -81,16 +76,11 @@ partial class AccountController {
         CancellationToken token = default
     ) {
         try {
-            var userId = this.GetUserId();
-            var exists = await userTokenRepo.ExistsAsync(id, userId!, token);
+            var exists = await userTokenRepo.ExistsAsync(id, User, token);
             if (!exists) {
                 return NotFound();
             }
-            var user = await userMgr.FindByIdAsync(userId!);
-            if (user == null) {
-                return BadRequest("Invalid user !");
-            }
-            await userTokenRepo.UpdateTokenForUserAsync(id, model, user, token);
+            await userTokenRepo.UpdateTokenForUserAsync(id, model, User, token);
             return model;
         }
         catch (Exception ex) {
@@ -105,7 +95,7 @@ partial class AccountController {
     [Authorize]
     public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await userTokenRepo.DeleteTokenForUserAsync(id, this.GetUserId()!, token);
+            await userTokenRepo.DeleteTokenForUserAsync(id, User, token);
             return NoContent();
         }
         catch (Exception ex) {

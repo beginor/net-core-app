@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Distributed;
@@ -29,11 +30,12 @@ public partial class AppUserTokenRepository(
     /// <summary>搜索 用户凭证 ，返回分页结果。</summary>
     public async Task<PaginatedResponseModel<AppUserTokenModel>> SearchAsync(
         AppUserTokenSearchModel model,
-        string userId = "",
+        ClaimsPrincipal? user = null,
         CancellationToken token = default
     ) {
         var query = session.Query<AppUserTokenEntity>();
-        if (userId.IsNotNullOrEmpty()) {
+        if (user != null) {
+            var userId = user.GetUserId();
             query = query.Where(e => e.User!.Id == userId);
         }
         var keywords = model.Keywords;
@@ -87,16 +89,17 @@ public partial class AppUserTokenRepository(
         return entity;
     }
 
-    public async Task<AppUserTokenModel?> GetTokenForUserAsync(long id, string userId, CancellationToken token = default) {
+    public async Task<AppUserTokenModel?> GetTokenForUserAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
+        var userId = user.GetUserId();
         var entity = await session.Query<AppUserTokenEntity>()
             .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
         return entity?.ToModel();
     }
 
-    public async Task SaveTokenForUserAsync(AppUserTokenModel model, AppUserEntity user, CancellationToken token = default) {
+    public async Task SaveTokenForUserAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
         var entity = new AppUserTokenEntity();
         entity.FromModel(model);
-        entity.User = user;
+        entity.User = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
@@ -104,27 +107,30 @@ public partial class AppUserTokenRepository(
         model.Id = entity.Id.ToString();
     }
 
-    public async Task<bool> ExistsAsync(long id, string userId, CancellationToken token = default) {
+    public async Task<bool> ExistsAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
+        var userId = user.GetUserId();
         return await session.Query<AppUserTokenEntity>()
             .AnyAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
     }
 
-    public async Task UpdateTokenForUserAsync(long id, AppUserTokenModel model, AppUserEntity user, CancellationToken token = default) {
+    public async Task UpdateTokenForUserAsync(long id, AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
+        var appUser = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         var entity = await session.Query<AppUserTokenEntity>()
-            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == user.Id, token);
+            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == appUser.Id, token);
         if (entity == null) {
             throw new Exception($"entity AppUserToken with id {id} is null");
         }
         await cache.RemoveAsync(entity.Value!, token);
         entity.FromModel(model);
-        entity.User = user;
+        entity.User = appUser;
         entity.UpdatedAt = DateTime.Now;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
     }
 
-    public async Task DeleteTokenForUserAsync(long id, string userId, CancellationToken token = default) {
+    public async Task DeleteTokenForUserAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
+        var userId = user.GetUserId();
         var entity = await session.Query<AppUserTokenEntity>()
             .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
         if (entity != null) {
