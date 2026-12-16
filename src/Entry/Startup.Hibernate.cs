@@ -26,7 +26,7 @@ partial class Startup {
             cfg.SetProperty(Environment.ConnectionString, connectionString);
         }
         cfg.AddIdentityMappingsForPostgres();
-        cfg.AddAttributeMappingAssembly(typeof(Beginor.NetCoreApp.Data.ModelMapping).Assembly);
+        cfg.AddAttributeMappingAssembly(typeof(Beginor.NetCoreApp.Data.Entities.AppUserEntity).Assembly);
         services.AddHibernate(cfg);
     }
 

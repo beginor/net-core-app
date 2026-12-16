@@ -28,7 +28,6 @@ public partial class Startup {
         logger.Info("Start configure services ...");
         // app related.
         ConfigureHibernateServices(services, env);
-        ConfigureAutoMapperServices(services, env);
         ConfigureAppServices(services, env);
         ConfigureIdentityServices(services, env);
         // cors
@@ -57,7 +56,6 @@ public partial class Startup {
         logger.Info("Start configure app.");
         // app related.
         ConfigureHibernate(app, env);
-        ConfigureAutoMapper(app, env);
         ConfigureApp(app, env);
         ConfigureIdentity(app, env);
         // forwarded headers

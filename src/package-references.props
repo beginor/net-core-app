@@ -4,12 +4,10 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="AutoMapper" />
     <PackageReference Include="Beginor.AppFx.Api" />
     <PackageReference Include="Beginor.AppFx.Core" />
     <PackageReference Include="Beginor.AppFx.DependencyInjection" />
     <PackageReference Include="Beginor.AppFx.Logging.Log4net" />
-    <PackageReference Include="Beginor.AppFx.Repository.Hibernate" />
     <PackageReference Include="Beginor.AspNetCore.Authentication.Token" />
     <PackageReference Include="Beginor.AspNetCore.Middlewares.CustomHeader" />
     <PackageReference Include="Beginor.AspNetCore.Middlewares.GzipStatic" />

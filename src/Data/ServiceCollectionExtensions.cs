@@ -9,7 +9,7 @@ public static class ServiceCollectionExtensions {
 
         public IServiceCollection AddData() {
             services.AddServiceWithDefaultImplements(
-                typeof(ModelMapping).Assembly,
+                typeof(Beginor.NetCoreApp.Data.Entities.AppUserEntity).Assembly,
                 t => t.Name.EndsWith("Repository"),
                 ServiceLifetime.Scoped
             );
