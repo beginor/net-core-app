@@ -39,8 +39,8 @@ public class AppClientErrorController(
             if (model.OccuredAt.Kind == DateTimeKind.Utc) {
                 model.OccuredAt = model.OccuredAt.ToLocalTime();
             }
-            await repository.SaveAsync(model, token);
-            return model;
+            var result = await repository.SaveAsync(model, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_client_errors.");
@@ -124,8 +124,8 @@ public class AppClientErrorController(
             if (!exists) {
                 return NotFound();
             }
-            await repository.UpdateAsync(id, model, token);
-            return model;
+            var result = await repository.UpdateAsync(id, model, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_client_errors by id {id} with {model.ToJson()} .");

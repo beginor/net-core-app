@@ -15,13 +15,13 @@ public partial interface IAppClientErrorRepository : IDisposable {
         CancellationToken token = default
     );
 
-    Task SaveAsync(AppClientErrorModel model, CancellationToken token = default);
+    Task<AppClientErrorModel> SaveAsync(AppClientErrorModel model, CancellationToken token = default);
 
     Task DeleteAsync(long id, CancellationToken token = default);
 
     Task<AppClientErrorModel?> GetByIdAsync(long id, CancellationToken token = default);
 
-    Task UpdateAsync(long id, AppClientErrorModel model, CancellationToken token = default);
+    Task<AppClientErrorModel> UpdateAsync(long id, AppClientErrorModel model, CancellationToken token = default);
 
     Task<bool> ExistAsync(long id, CancellationToken token = default);
 

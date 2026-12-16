@@ -57,8 +57,8 @@ public class AppOrganizeUnitController(
         CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model, User, token);
-            return model;
+            var result = await repository.SaveAsync(model, User, token);
+            return result;
         }
         catch (InvalidOperationException ex) {
             logger.LogWarning(ex.GetOriginalMessage());
@@ -125,8 +125,8 @@ public class AppOrganizeUnitController(
         CancellationToken token = default
     ) {
         try {
-            await repository.UpdateAsync(id, model, User, token);
-            return model;
+            var result = await repository.UpdateAsync(id, model, User, token);
+            return result;
         }
         catch (InvalidOperationException ex) {
             logger.LogWarning(ex.GetOriginalMessage());

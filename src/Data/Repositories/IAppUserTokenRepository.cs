@@ -29,13 +29,13 @@ public partial interface IAppUserTokenRepository : IDisposable {
 
     Task DeleteTokenForUserAsync(long id, ClaimsPrincipal user, CancellationToken token = default);
 
-    Task SaveAsync(AppUserTokenModel model, CancellationToken token = default);
+    Task<AppUserTokenModel> SaveAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default);
 
     Task DeleteAsync(long id, CancellationToken token = default);
 
     Task<AppUserTokenModel?> GetByIdAsync(long id, CancellationToken token = default);
 
-    Task UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default);
+    Task<AppUserTokenModel> UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default);
 
     Task<bool> ExistAsync(long id, CancellationToken token = default);
 

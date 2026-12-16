@@ -55,8 +55,8 @@ public class AppUserTokenController(
         CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model, token);
-            return model;
+            var result = await repository.SaveAsync(model, User, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_user_tokens.");
@@ -121,8 +121,8 @@ public class AppUserTokenController(
             if (!exists) {
                 return NotFound();
             }
-            await repository.UpdateAsync(id, model, token);
-            return model;
+            var result = await repository.UpdateAsync(id, model, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_user_tokens by id {id} with {model.ToJson()} .");

@@ -14,7 +14,7 @@ public partial interface IAppAuditLogRepository : IDisposable {
         CancellationToken token = default
     );
 
-    Task SaveAsync(AppAuditLogModel model, CancellationToken token = default);
+    Task<AppAuditLogModel> SaveAsync(AppAuditLogModel model, CancellationToken token = default);
 
     Task<AppAuditLogModel?> GetByIdAsync(long id, CancellationToken token = default);
 

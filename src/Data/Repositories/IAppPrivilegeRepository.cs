@@ -24,11 +24,11 @@ public partial interface IAppPrivilegeRepository : IDisposable {
 
     Task<IList<AppPrivilegeModel>> GetByNamesAsync(IList<string> names, CancellationToken token = default);
 
-    Task SaveAsync(AppPrivilegeModel model, CancellationToken token = default);
+    Task<AppPrivilegeModel> SaveAsync(AppPrivilegeModel model, CancellationToken token = default);
 
     Task<AppPrivilegeModel?> GetByIdAsync(long id, CancellationToken token = default);
 
-    Task UpdateAsync(long id, AppPrivilegeModel model, CancellationToken token = default);
+    Task<AppPrivilegeModel> UpdateAsync(long id, AppPrivilegeModel model, CancellationToken token = default);
 
     Task DeleteAsync(long id, CancellationToken token = default);
 

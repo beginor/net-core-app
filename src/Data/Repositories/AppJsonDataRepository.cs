@@ -59,7 +59,7 @@ public partial class AppJsonDataRepository(
         return entity;
     }
 
-    public async Task SaveAsync(
+    public async Task<AppJsonDataModel> SaveAsync(
         AppJsonDataModel model,
         CancellationToken token = default
     ) {
@@ -68,7 +68,7 @@ public partial class AppJsonDataRepository(
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        model.Id = entity.Id.ToString();
+        return entity.ToModel();
     }
 
     public async Task<AppJsonDataModel?> GetByIdAsync(long id, CancellationToken token = default) {
@@ -76,7 +76,7 @@ public partial class AppJsonDataRepository(
         return entity?.ToModel();
     }
 
-    public async Task UpdateAsync(
+    public async Task<AppJsonDataModel> UpdateAsync(
         long id,
         AppJsonDataModel model,
         CancellationToken token = default
@@ -87,6 +87,7 @@ public partial class AppJsonDataRepository(
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
+        return entity.ToModel();
     }
 
     public async Task DeleteAsync(

@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `src/Entry`：ASP.NET Core Web 入口项目，详见 [`src/Entry/CLAUDE.md`](src/Entry/CLAUDE.md)。
 - `src/Api`：HTTP API 层，控制器在 `Controllers/`，认证授权在 `Authorization/` 和 `Middlewares/`，详见各目录 CLAUDE.md。
 - `src/Data`：数据访问层，实体在 `Entities/`，仓储在 `Repositories/`，详见各目录 CLAUDE.md；`AddData()` 会按名称约定自动注册以 `Repository` 结尾的服务。
-- `src/Models`：请求、响应、搜索条件和 DTO 模型，与实体的映射见 `src/Data/ModelMapping.cs`，详见 [`src/Models/CLAUDE.md`](src/Models/CLAUDE.md)。
+- `src/Models`：请求、响应、搜索条件和 DTO 模型，与实体的转换由实体 partial 文件手写实现，详见 [`src/Models/CLAUDE.md`](src/Models/CLAUDE.md)。
 - `src/Common`：共享选项、常量、扩展方法与帮助类，详见 [`src/Common/CLAUDE.md`](src/Common/CLAUDE.md)。
 - `src/WeChat`：微信模块，当前未启用，详见 [`src/WeChat/CLAUDE.md`](src/WeChat/CLAUDE.md)。
 - `test/Test`：NUnit 测试项目，复用应用 DI 容器，详见 [`test/Test/CLAUDE.md`](test/Test/CLAUDE.md)。
@@ -38,7 +38,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `.editorconfig` 要求 UTF-8、LF、末尾换行；C# 使用 4 空格缩进，Markdown/JSON 使用 2 空格缩进。
 - C# 花括号当前风格是不在成员或块声明前单独换行；`System.*` using 排在前面。
-- 新增业务功能时，通常同时涉及 `src/Models` DTO、`src/Data/Entities` 实体、`src/Data/Repositories` 仓储、`src/Data/ModelMapping.cs` 映射、`src/Api/Controllers` 控制器，以及 `test/Test` 中对应测试。
+- 新增业务功能时，通常同时涉及 `src/Models` DTO、`src/Data/Entities` 实体（含 partial 转换方法）、`src/Data/Repositories` 仓储、`src/Api/Controllers` 控制器，以及 `test/Test` 中对应测试。
 
 ## 命名规范
 

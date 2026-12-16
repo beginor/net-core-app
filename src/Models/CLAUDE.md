@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概览
 
-本目录包含请求/响应模型、搜索条件与 DTO。模型只承载数据，不含业务逻辑；实体（`src/Data/Entities`）与模型之间的映射集中在 `src/Data/ModelMapping.cs`（AutoMapper Profile）。
+本目录包含请求/响应模型、搜索条件与 DTO。模型只承载数据，不含业务逻辑；实体（`src/Data/Entities`）与模型之间的转换由各实体的 partial 文件手写实现（见 `src/Data/Entities/CLAUDE.md`）。
 
 ## 基类（来自 Beginor.AppFx.Core）
 
@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 与实体的映射
 
-- 实体 ↔ 模型的互转在 `src/Data/ModelMapping.cs` 的 `ModelMapping : AutoMapper.Profile` 中维护，用 `CreateMap<A, B>().ReverseMap()`。
-- 需要自定义映射时用 `.ForMember(dest => ..., map => map.MapFrom(src => ...))`；反向映射忽略只读/派生字段用 `.Ignore()`（如 `AppUserToken` 的 `User`、`AppAttachment` 的 `Creator`/`CreatedAt`）。
-- 新增实体与模型时，记得在 `ModelMapping` 补充 `CreateMap`，否则 AutoMapper 运行时会报错。
-- 派生属性（如 `AppUserModel.DisplayName = Surname + GivenName`）在映射里用 `MapFrom` 指定来源。
+- 实体 ↔ 模型的互转由实体 partial 文件上的 `ToModel()` / `FromModel(model)` 手写实现，不再使用 AutoMapper。
+- 新增实体与模型时，在对应实体的 partial 文件补充转换方法，并同步更新 `test/Test/Data/ModelMappingTest.cs`。
+- 派生属性（如 `AppUserEntity.DisplayName = Surname + GivenName`）在转换方法里手写。
+- 具体约定见 `src/Data/Entities/CLAUDE.md`。

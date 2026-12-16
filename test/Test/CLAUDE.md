@@ -26,7 +26,7 @@ cd test/Test && dotnet test --filter FullyQualifiedName~UsersControllerTest
 ## 目录结构
 
 - `Api/`：控制器测试（`UsersControllerTest`、`RolesControllerTest`、`App*ControllerTest`）。
-- `Data/`：仓储测试（`App*RepositoryTest`，继承 `BaseTest<I...Repository>`）、`HibernateTest`（`ISessionFactory`）、`ModelMappingTest`（AutoMapper 双向映射）。
+- `Data/`：仓储测试（`App*RepositoryTest`，继承 `BaseTest<I...Repository>`）、`HibernateTest`（`ISessionFactory`）、`ModelMappingTest`（实体与 Model 手写转换）。
 - `Security/`：`UserManagerTest`、`RoleManagerTest`。
 - `Common/`：`EntityHelper`、`FileHelper`、`FileStorage`、`SafeUrlEncoder`、`Captcha` 等帮助类测试。
 - `ConfigTest` / `SystemTest`：根命名空间下，测配置选项解析与系统初始化。

@@ -154,8 +154,8 @@ public class SystemTest : BaseTest {
             new () { Module = "帐户", Name = "account.get_info_by_token", Description = "帐户通过 token 获取帐户信息", IsRequired = true },
         };
         foreach (var privilege in privileges) {
-            await repo.SaveAsync(privilege);
-            Assert.That(privilege.Id, Is.Not.Empty);
+            var saved = await repo.SaveAsync(privilege);
+            Assert.That(saved.Id, Is.Not.Empty);
         }
     }
 

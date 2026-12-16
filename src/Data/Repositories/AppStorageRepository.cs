@@ -23,13 +23,6 @@ public partial class AppStorageRepository(
     IFileProvider fileProvider
 ) : Disposable, IAppStorageRepository {
 
-    protected override void Dispose(bool disposing) {
-        if (disposing) {
-            // disable managed resource here;
-        }
-        base.Dispose(disposing);
-    }
-
     /// <summary>搜索 应用存储 ，返回分页结果。</summary>
     public async Task<PaginatedResponseModel<AppStorageModel>> SearchAsync(
         AppStorageSearchModel model,
@@ -138,13 +131,13 @@ public partial class AppStorageRepository(
         return string.Empty;
     }
 
-    public async Task SaveAsync(AppStorageModel model, CancellationToken token = default) {
+    public async Task<AppStorageModel> SaveAsync(AppStorageModel model, CancellationToken token = default) {
         var entity = new AppStorageEntity();
         entity.FromModel(model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        model.Id = entity.Id.ToString();
+        return entity.ToModel();
     }
 
     public async Task DeleteAsync(long id, CancellationToken token = default) {
@@ -161,13 +154,14 @@ public partial class AppStorageRepository(
         return entity?.ToModel();
     }
 
-    public async Task UpdateAsync(long id, AppStorageModel model, CancellationToken token = default) {
+    public async Task<AppStorageModel> UpdateAsync(long id, AppStorageModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppStorageEntity>(id, token);
         entity.FromModel(model);
         entity.Id = id;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
+        return entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

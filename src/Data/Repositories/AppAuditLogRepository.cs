@@ -44,13 +44,13 @@ public partial class AppAuditLogRepository(
         };
     }
 
-    public async Task SaveAsync(AppAuditLogModel model, CancellationToken token = default) {
+    public async Task<AppAuditLogModel> SaveAsync(AppAuditLogModel model, CancellationToken token = default) {
         var entity = new AppAuditLogEntity();
         entity.FromModel(model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        model.Id = entity.Id.ToString();
+        return entity.ToModel();
     }
 
     public async Task<AppAuditLogModel?> GetByIdAsync(long id, CancellationToken token = default) {

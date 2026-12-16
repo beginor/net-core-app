@@ -19,11 +19,11 @@ public partial interface IAppJsonDataRepository : IDisposable {
 
     Task<AppJsonDataEntity?> GetByBusinessIdAsync(long businessId, CancellationToken token = default);
 
-    Task SaveAsync(AppJsonDataModel model, CancellationToken token = default);
+    Task<AppJsonDataModel> SaveAsync(AppJsonDataModel model, CancellationToken token = default);
 
     Task<AppJsonDataModel?> GetByIdAsync(long id, CancellationToken token = default);
 
-    Task UpdateAsync(long id, AppJsonDataModel model, CancellationToken token = default);
+    Task<AppJsonDataModel> UpdateAsync(long id, AppJsonDataModel model, CancellationToken token = default);
 
     Task DeleteAsync(long id, CancellationToken token = default);
 

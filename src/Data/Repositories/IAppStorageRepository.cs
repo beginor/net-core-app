@@ -22,13 +22,13 @@ public partial interface IAppStorageRepository : IDisposable {
 
     Task<string> GetPhysicalPathAsync(string fullPath, CancellationToken token = default);
 
-    Task SaveAsync(AppStorageModel model, CancellationToken token = default);
+    Task<AppStorageModel> SaveAsync(AppStorageModel model, CancellationToken token = default);
 
     Task DeleteAsync(long id, CancellationToken token = default);
 
     Task<AppStorageModel?> GetByIdAsync(long id, CancellationToken token = default);
 
-    Task UpdateAsync(long id, AppStorageModel model, CancellationToken token = default);
+    Task<AppStorageModel> UpdateAsync(long id, AppStorageModel model, CancellationToken token = default);
 
     Task<bool> ExistAsync(long id, CancellationToken token = default);
 

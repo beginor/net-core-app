@@ -63,8 +63,8 @@ public class AppJsonDataController(
     ) {
         try {
             model.UpdatedAt = DateTime.Now;
-            await repository.SaveAsync(model, token);
-            return model;
+            var result = await repository.SaveAsync(model, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_json_data.");

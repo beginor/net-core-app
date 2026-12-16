@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 控制器结构
 
-- 每个控制器用 primary constructor 注入依赖：`ILogger<...>`、`UserManager<AppUserEntity>`、`RoleManager<AppRoleEntity>`、`IMapper`、仓储接口（`I...Repository`）等。
+- 每个控制器用 primary constructor 注入依赖：`ILogger<...>`、`UserManager<AppUserEntity>`、`RoleManager<AppRoleEntity>`、仓储接口（`I...Repository`）等。
 - 类标记 `[ApiController]`，路由前缀与表名一致，用复数 + 中划线，统一加 `api/` 前缀（如 `UsersController` → `api/users`，`AccountController` → `api/account`）。
 - 接口复杂的控制器用 partial 拆分，按业务分组放到 `Controller名.分组.cs`（如 `AccountController.menu.cs`、`AccountController.token.cs`、`AccountController.userinfo.cs`）；主文件放登录、凭证等核心方法，partial 文件只写分组内的 action 与私有方法。
 
@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 权限精确到每个 action，用 `[Authorize("privilege_name")]` 控制；策略名即权限值，由 `AuthorizationPolicyProvider` 动态映射为 `RequireClaim(AppClaimTypes.Privilege, policyName)`。
 - 需要权限的 action 必须显式加 `[Authorize]`；无需鉴权的 action（如登录、验证码、匿名用户信息）不加。
-- 用扩展方法 `this.GetUserId()` 获取登录用户 id（字符串，需自行 `long.TryParse`）。
+- 用扩展方法 `this.GetUserId()` 获取登录用户 id（字符串，需自行 `long.TryParse`）；需要仓储按当前用户过滤或写审计字段时，直接把 `User`（`ClaimsPrincipal`）传给仓储，由仓储内部调用 `user.GetUserId()`。
 
 ## 数据操作约定
 

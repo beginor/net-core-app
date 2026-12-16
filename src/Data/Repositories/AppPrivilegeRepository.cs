@@ -108,13 +108,13 @@ public partial class AppPrivilegeRepository(
         return entities.Select(x => x.ToModel()).ToList();
     }
 
-    public async Task SaveAsync(AppPrivilegeModel model, CancellationToken token = default) {
+    public async Task<AppPrivilegeModel> SaveAsync(AppPrivilegeModel model, CancellationToken token = default) {
         var entity = new AppPrivilegeEntity();
         entity.FromModel(model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        model.Id = entity.Id.ToString();
+        return entity.ToModel();
     }
 
     public async Task<AppPrivilegeModel?> GetByIdAsync(long id, CancellationToken token = default) {
@@ -122,13 +122,14 @@ public partial class AppPrivilegeRepository(
         return entity?.ToModel();
     }
 
-    public async Task UpdateAsync(long id, AppPrivilegeModel model, CancellationToken token = default) {
+    public async Task<AppPrivilegeModel> UpdateAsync(long id, AppPrivilegeModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppPrivilegeEntity>(id, token);
         entity.FromModel(model);
         entity.Id = id;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
+        return entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

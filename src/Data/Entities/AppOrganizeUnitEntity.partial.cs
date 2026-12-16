@@ -1,6 +1,8 @@
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Models;
 
+#nullable disable
+
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppOrganizeUnitEntity {

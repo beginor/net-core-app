@@ -17,15 +17,6 @@ public partial class AppNavItemRepository(
     ISession session
 ) : Disposable, IAppNavItemRepository {
 
-    protected override void Dispose(
-        bool disposing
-    ) {
-        base.Dispose(disposing);
-        if (disposing) {
-            // dispose managed resource here;
-        }
-    }
-
     public async Task DeleteAsync(
         long id,
         ClaimsPrincipal user,
@@ -64,7 +55,7 @@ public partial class AppNavItemRepository(
             IsHidden = x.IsHidden
         }).OrderByDescending(e => e.Id)
             .Skip(model.Skip).Take(model.Take)
-            .ToListAsync();
+            .ToListAsync(token);
         return new PaginatedResponseModel<AppNavItemModel> {
             Total = total,
             Data = data.Select(x => x.ToModel()).ToList(),

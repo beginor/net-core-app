@@ -57,8 +57,8 @@ public partial class AppStorageController(
         CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model, token);
-            return model;
+            var result = await repository.SaveAsync(model, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_storages.");
@@ -123,8 +123,8 @@ public partial class AppStorageController(
             if (!exists) {
                 return NotFound();
             }
-            await repository.UpdateAsync(id, model, token);
-            return model;
+            var result = await repository.UpdateAsync(id, model, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_storages by id {id} with {model.ToJson()} .");

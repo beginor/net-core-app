@@ -94,7 +94,7 @@ public partial class AppOrganizeUnitRepository(
             throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {id}");
         }
         entity.IsDeleted = true;
-        entity.Updater = await session.GetAsync<AppUserEntity>(user.GetUserId(), token);
+        entity.Updater = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
         entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
@@ -120,7 +120,7 @@ public partial class AppOrganizeUnitRepository(
         entity.FromModel(model);
         var tx = session.BeginTransaction();
         try {
-            var creator = await session.GetAsync<AppUserEntity>(user.GetUserId(), token);
+            var creator = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
             // Assign creator;
             entity.Creator = creator;
             entity.CreatedAt = DateTime.Now;
@@ -169,7 +169,7 @@ public partial class AppOrganizeUnitRepository(
             var oldCode = entity.Code;
             entity.FromModel(model);
             entity.Id = id;
-            var updater = await session.GetAsync<AppUserEntity>(user.GetUserId(), token);
+            var updater = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
             entity.Updater = updater;
             entity.UpdatedAt = DateTime.Now;
             await session.UpdateAsync(entity, token);

@@ -20,13 +20,6 @@ public partial class AppUserTokenRepository(
     CommonOption commonOption
 ) : Disposable, IAppUserTokenRepository {
 
-    protected override void Dispose(bool disposing) {
-        if (disposing) {
-            // dispose managed resource here;
-        }
-        base.Dispose(disposing);
-    }
-
     /// <summary>搜索 用户凭证 ，返回分页结果。</summary>
     public async Task<PaginatedResponseModel<AppUserTokenModel>> SearchAsync(
         AppUserTokenSearchModel model,
@@ -141,13 +134,14 @@ public partial class AppUserTokenRepository(
         }
     }
 
-    public async Task SaveAsync(AppUserTokenModel model, CancellationToken token = default) {
+    public async Task<AppUserTokenModel> SaveAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
         var entity = new AppUserTokenEntity();
         entity.FromModel(model);
+        entity.User = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        model.Id = entity.Id.ToString();
+        return entity.ToModel();
     }
 
     public async Task DeleteAsync(long id, CancellationToken token = default) {
@@ -165,14 +159,20 @@ public partial class AppUserTokenRepository(
         return entity?.ToModel();
     }
 
-    public async Task UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default) {
+    public async Task<AppUserTokenModel> UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppUserTokenEntity>(id, token);
+        var oldValue = entity.Value;
         entity.FromModel(model);
         entity.Id = id;
-        await cache.RemoveAsync(entity.Value!, token);
+        // Remove the cache entry of the old token value before it is overwritten;
+        await cache.RemoveAsync(oldValue!, token);
+        if (oldValue != entity.Value) {
+            await cache.RemoveAsync(entity.Value!, token);
+        }
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
+        return entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

@@ -34,13 +34,13 @@ public partial class AppClientErrorRepository(
         };
     }
 
-    public async Task SaveAsync(AppClientErrorModel model, CancellationToken token = default) {
+    public async Task<AppClientErrorModel> SaveAsync(AppClientErrorModel model, CancellationToken token = default) {
         var entity = new AppClientErrorEntity();
         entity.FromModel(model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        model.Id = entity.Id.ToString();
+        return entity.ToModel();
     }
 
     public async Task DeleteAsync(long id, CancellationToken token = default) {
@@ -57,13 +57,14 @@ public partial class AppClientErrorRepository(
         return entity?.ToModel();
     }
 
-    public async Task UpdateAsync(long id, AppClientErrorModel model, CancellationToken token = default) {
+    public async Task<AppClientErrorModel> UpdateAsync(long id, AppClientErrorModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppClientErrorEntity>(id, token);
         entity.FromModel(model);
         entity.Id = id;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
+        return entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

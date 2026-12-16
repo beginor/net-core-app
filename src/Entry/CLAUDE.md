@@ -13,7 +13,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `Hibernate`：从 `config/hibernate.config` 配置 NHibernate（连接串为 `${DATABASE_CONNECTION}` 占位符，由 `GetDatabaseConnection()` 读环境变量覆盖），`AddAttributeMappingAssembly` 用 `HbmSerializer` 序列化实体程序集特性映射；开发环境开启 `ShowSql`/`FormatSql`。
   - `App`：`AddCommon(config, env)`（绑定选项、创建缓存/存储目录）、`AddData()`（自动注册仓储）；设 `Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true` 让 Dapper 匹配下划线列名。
   - `Identity`：`AddIdentity<AppUserEntity, AppRoleEntity>` + `AddHibernateStores()`，密码/锁定策略从 config 的 `identity` section 绑定。
-  - `AutoMapper`：注册 `ModelMapping` Profile。
   - `Cors`/`PathBase`/`ForwardedHeaders`/`CustomHeader`/`StaticFiles`：对应中间件与响应头。
   - `OpenApi`：仅开发环境 `AddOpenApi()` + `MapOpenApi()`。
   - `Middleware`/`Routing`/`Authentication`/`Mvc`：注册管线与 MVC。

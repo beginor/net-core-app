@@ -38,13 +38,13 @@ public class AppJsonDataRepositoryTest : BaseTest<IAppJsonDataRepository> {
             Name = "test",
             Value = val
         };
-        await Target.SaveAsync(model);
-        Assert.That(model.Id, Is.Not.Empty);
-        var model2 = await Target.GetByIdAsync(long.Parse(model.Id));
+        var saved = await Target.SaveAsync(model);
+        Assert.That(saved.Id, Is.Not.Empty);
+        var model2 = await Target.GetByIdAsync(long.Parse(saved.Id));
         Assert.That(model2, Is.Not.Null);
         Console.WriteLine(val.ToJson());
         Console.WriteLine(model2.ToJson());
-        await Target.DeleteAsync(long.Parse(model.Id));
+        await Target.DeleteAsync(long.Parse(saved.Id));
     }
 
     [Test]
