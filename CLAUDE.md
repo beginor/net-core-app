@@ -12,7 +12,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 运行单个测试类或方法：`cd test/Test && dotnet test --filter "FullyQualifiedName~Beginor.NetCoreApp.Test.Api.UsersControllerTest"`
   - 也可以用较短过滤词：`dotnet test --filter FullyQualifiedName~UsersControllerTest`。
 - 本仓库未定义独立 lint 脚本；样式主要由 `.editorconfig` 约束，日常验证以 `dotnet build NetCoreApp.slnx` 和相关测试为主。
-- 根据数据库表生成代码：先按业务需要建表，再从仓库根目录运行 `./smartcode.sh`；详细流程在 `docs/00_下载和使用.md`。
 
 ## 高层架构
 
