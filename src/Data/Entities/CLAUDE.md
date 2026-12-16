@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 概览
 
 本目录包含所有 NHibernate 实体类，使用 `NHibernate.Mapping.Attributes` 进行 ORM 映射。
+实体与 Model 的转换不使用 AutoMapper，而是通过每个实体的 partial 文件手写实现。
 
 ## 开发约定
 
@@ -15,3 +16,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 关联字段使用 `ManyToOne` + `NotFound = NotFoundMode.Ignore`，避免关联数据缺失导致查询失败。
 - 需要软删除的表在 `[Class]` 上设置 `Where = "is_deleted = false"`。
 - 数组类型字段（如 `Roles`、`Privileges`）映射为 PostgreSQL 数组，声明为 `Type = "string[]"`。
+
+## 实体与 Model 的转换约定
+
+- 每个实体对应一个 `XxxEntity.partial.cs` 文件，实体主类必须声明为 `partial`，partial 文件同样使用 `#nullable disable`。
+- 实例转换方法必须声明为 `virtual`：NHibernate 创建实体 proxy 时要求所有公共实例方法可重写，否则抛出 `InvalidProxyTypeException`（静态方法不受此限制）。
+- 方法命名：`ToModel()` 实体转 Model；`FromModel(model)` 把 Model 写回实体；需要 ID-名称对的实体提供 `ToIdName()` 与静态 `FromIdName(model)`（对应 `StringIdNameEntity`）；仅单向映射的实体（如 `AppLogEntity`）只实现 `ToModel()`。
+- Id 转换：Model 的 Id 是字符串，实体是 `long`。`ToModel()` 用 `ToString()`；`FromModel()` 必须先判空再 `long.TryParse`，解析失败保持默认值，不要直接 `long.Parse`。
+- 由仓储或调用方赋值的字段（如 `Creator`、`CreatedAt`、`Updater`、`UpdatedAt`、`IsDeleted`、`User`、`Code`）不在 `FromModel()` 中映射，并在方法内用注释说明。
+- 特殊派生字段（如 `AppUserEntity.DisplayName` 由 `Surname + GivenName` 拼成）在转换方法中手写，不依赖命名约定。
+- 新增或修改映射后，同步更新 `test/Test/Data/ModelMappingTest.cs` 中的对应断言。

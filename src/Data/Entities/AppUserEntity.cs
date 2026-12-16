@@ -9,7 +9,7 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 [JoinedSubclass(0, Schema = "public", Table = "app_users", ExtendsType = typeof(NHIdentityUser))]
 [Key(1, Column = "id")]
-public class AppUserEntity : NHIdentityUser {
+public partial class AppUserEntity : NHIdentityUser {
 
     [Property(Column = "created_at", Type = "timestamp", NotNull = true, Generated = PropertyGeneration.Insert, Update = false, Insert = false)]
     public virtual DateTime CreatedAt { get; set; }
