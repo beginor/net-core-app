@@ -233,6 +233,7 @@ public class UsersController(
     /// </summary>
     /// <param name="id">用户id</param>
     /// <param name="model">密码模型</param>
+    /// <param name="token">取消标记</param>
     /// <response code="200">更新密码成功。</response>
     /// <response code="404">用户不存在。</response>
     /// <response code="400">重置密码出错并返回信息。</response>
@@ -274,6 +275,7 @@ public class UsersController(
     /// </summary>
     /// <param name="id">用户id</param>
     /// <param name="lockEndTime">锁定期限</param>
+    /// <param name="token">取消标记</param>
     /// <response code="200">锁定用户成功。</response>
     /// <response code="404">用户不存在。</response>
     /// <response code="400">时间小于当前时间出错并返回信息。</response>
@@ -310,6 +312,7 @@ public class UsersController(
     /// 解锁用户
     /// </summary>
     /// <param name="id">用户id</param>
+    /// <param name="token">取消标记</param>
     /// <response code="200">解锁用户成功。</response>
     /// <response code="404">用户不存在。</response>
     /// <response code="500">服务器内部错误。</response>
@@ -339,6 +342,7 @@ public class UsersController(
     /// 读取用户角色
     /// </summary>
     /// <param name="id">用户id</param>
+    /// <param name="token">取消标记</param>
     /// <response code="200">读取用户角色成功。</response>
     /// <response code="404">用户不存在。</response>
     /// <response code="500">服务器内部错误。</response>
@@ -371,6 +375,7 @@ public class UsersController(
     /// </summary>
     /// <param name="id">用户id</param>
     /// <param name="roleNames">角色名称列表，多个之间用`,`分割</param>
+    /// <param name="token">取消标记</param>
     /// <response code="200">添加用户角色用户成功。</response>
     /// <response code="404">用户或角色不存在。</response>
     /// <response code="500">服务器内部错误。</response>
@@ -409,6 +414,7 @@ public class UsersController(
     /// </summary>
     /// <param name="id">用户id</param>
     /// <param name="roleNames">角色名称，多个之间用`,`分割</param>
+    /// <param name="token">取消标记</param>
     /// <response code="204">删除用户角色成功。</response>
     /// <response code="404">用户或角色不存在。</response>
     /// <response code="400">删除用户角色出错。</response>
