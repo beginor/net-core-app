@@ -1,12 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Identity;
-using AutoMapper;
 using Beginor.AppFx.Core;
-using Beginor.AppFx.Repository.Hibernate;
 using Dapper;
 using NHibernate;
 using NHibernate.Linq;
@@ -17,10 +14,8 @@ namespace Beginor.NetCoreApp.Data.Repositories;
 
 /// <summary>导航节点（菜单）仓储实现</summary>
 public partial class AppNavItemRepository(
-    ISession session,
-    IMapper mapper,
-    UserManager<AppUserEntity> userManager
-) : HibernateRepository<AppNavItemEntity, AppNavItemModel, long>(session, mapper), IAppNavItemRepository {
+    ISession session
+) : Disposable, IAppNavItemRepository {
 
     protected override void Dispose(
         bool disposing
@@ -31,93 +26,110 @@ public partial class AppNavItemRepository(
         }
     }
 
-    public override async Task DeleteAsync(
+    public async Task DeleteAsync(
         long id,
+        ClaimsPrincipal user,
         CancellationToken token = default
     ) {
-        var entity = await Session.GetAsync<AppNavItemEntity>(id, token);
+        var entity = await session.GetAsync<AppNavItemEntity>(id, token);
         if (entity == null) {
             return;
         }
         entity.IsDeleted = true;
-        await Session.UpdateAsync(entity, token);
-        await Session.FlushAsync(token);
-        Session.Clear();
+        entity.Updater = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
+        entity.UpdatedAt = DateTime.Now;
+        await session.UpdateAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
     }
 
     public async Task<PaginatedResponseModel<AppNavItemModel>> SearchAsync(
-        AppNavItemSearchModel model
+        AppNavItemSearchModel model,
+        CancellationToken token = default
     ) {
-        var query = Session.Query<AppNavItemEntity>();
+        var query = session.Query<AppNavItemEntity>();
         // todo: add custom query here;
-        var total = await query.LongCountAsync();
-        var data = await query.OrderByDescending(e => e.Id)
+        var total = await query.LongCountAsync(token);
+        var data = await query.Select(x => new AppNavItemEntity {
+            Id = x.Id,
+            ParentId = x.ParentId,
+            Title = x.Title,
+            Tooltip = x.Tooltip,
+            Icon = x.Icon,
+            Url = x.Url,
+            Sequence = x.Sequence,
+            Roles = x.Roles,
+            Target = x.Target,
+            FrameUrl = x.FrameUrl,
+            IsHidden = x.IsHidden
+        }).OrderByDescending(e => e.Id)
             .Skip(model.Skip).Take(model.Take)
             .ToListAsync();
         return new PaginatedResponseModel<AppNavItemModel> {
             Total = total,
-            Data = Mapper.Map<IList<AppNavItemModel>>(data),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
     }
 
-    public async Task SaveAsync(AppNavItemModel model, string userName) {
-        // Check parameters;
-        Argument.NotNull(model, nameof(model));
-        Argument.NotNullOrEmpty(userName, nameof(userName));
+    public async Task<AppNavItemModel> SaveAsync(
+        AppNavItemModel model,
+        ClaimsPrincipal user,
+        CancellationToken token = default
+    ) {
         // Map to entity;
-        var entity = Mapper.Map<AppNavItemEntity>(model);
-        var user = await Session.Query<AppUserEntity>()
-            .FirstOrDefaultAsync(
-                u => u.UserName == userName
-            );
+        var entity = new AppNavItemEntity();
+        entity.FromModel(model);
+        var appUser = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
         // Assign creator;
-        entity.Creator = user;
+        entity.Creator = appUser;
         entity.CreatedAt = DateTime.Now;
         // Assign updater;
-        entity.Updater = user;
+        entity.Updater = appUser;
         entity.UpdatedAt = DateTime.Now;
         // Ensure not deleted.
         entity.IsDeleted = false;
-        await Session.SaveAsync(entity);
-        await Session.FlushAsync();
-        Session.Clear();
-        Mapper.Map(entity, model);
+        await session.SaveAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        return entity.ToModel();
     }
 
-    public async Task UpdateAsync(
+    public async Task<AppNavItemModel> UpdateAsync(
         long id,
         AppNavItemModel model,
-        string userName
+        ClaimsPrincipal user,
+        CancellationToken token = default
     ) {
         // Check parameters;
         if (id <= 0) {
             throw new ArgumentOutOfRangeException(nameof(id), "NavItemId <= 0 !");
         }
-        Argument.NotNull(model, nameof(model));
-        Argument.NotNullOrEmpty(userName, nameof(userName));
-        var entity = await Session.GetAsync<AppNavItemEntity>(id);
+        var entity = await session.GetAsync<AppNavItemEntity>(id, token);
         if (entity == null) {
             throw new InvalidOperationException(
                 $"导航节点 {id} 不存在！"
             );
         }
-        Mapper.Map(model, entity);
+        entity.FromModel(model);
         entity.Id = id;
-        entity.Updater = await Session.Query<AppUserEntity>()
-            .FirstAsync(u => u.UserName == userName);
+        entity.Updater = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
         entity.UpdatedAt = DateTime.Now;
-        await Session.UpdateAsync(entity);
-        await Session.FlushAsync();
-        Session.Clear();
+        await session.UpdateAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        return entity.ToModel();
     }
 
-    public async Task<MenuNodeModel> GetMenuAsync(string[] roles) {
+    public async Task<MenuNodeModel> GetMenuAsync(
+        string[] roles,
+        CancellationToken token = default
+    ) {
         if (roles == null) {
             throw new ArgumentNullException(nameof(roles), "roles can not be null.");
         }
-        var conn = Session.Connection;
+        var conn = session.Connection;
         // language=none
         var sql = """
               with recursive cte as (
@@ -132,7 +144,9 @@ public partial class AppNavItemRepository(
               )
               select * from cte;
             """;
-        var navItems = (await conn.QueryAsync<AppNavItemEntity>(sql, new { roles })).ToArray();
+        var navItems = (await conn.QueryAsync<AppNavItemEntity>(
+            new CommandDefinition(sql, new { roles }, cancellationToken: token)
+        )).ToArray();
         var rootNavItem = navItems.OrderBy(n => n.Id).FirstOrDefault(n => n.ParentId == null);
         if (rootNavItem == null) {
             return new MenuNodeModel {
@@ -171,6 +185,21 @@ public partial class AppNavItemRepository(
                 Children = FindChildrenRecursive(item.Id, items)
             });
         return children.ToArray();
+    }
+
+    public async Task<AppNavItemModel?> GetByIdAsync(
+        long id,
+        CancellationToken token = default
+    ) {
+        var entity = await session.GetAsync<AppNavItemEntity>(id, token);
+        return entity?.ToModel();
+    }
+
+    public async Task<bool> ExistAsync(
+        long id,
+        CancellationToken token = default
+    ) {
+        return await session.Query<AppNavItemEntity>().AnyAsync(x => x.Id == id, token);
     }
 
 }

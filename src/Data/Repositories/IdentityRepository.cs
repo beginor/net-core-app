@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Models;
@@ -19,7 +20,7 @@ public partial class IdentityRepository(
         }
     }
 
-    public async Task<IList<AppRoleModel>> SearchAsync(AppRoleSearchModel model) {
+    public async Task<IList<AppRoleModel>> SearchAsync(AppRoleSearchModel model, CancellationToken token = default) {
         var unitCode = model.OrganizeUnitCode;
         using var session = factory.OpenSession();
         var conn = session.Connection;
@@ -39,7 +40,9 @@ public partial class IdentityRepository(
             group by ar.id, ir.name, ar.description, ar.is_default
             order by ar.id;
         """;
-        var data = await conn.QueryAsync<AppRoleModel>(sql, new { unitCode });
+        var data = await conn.QueryAsync<AppRoleModel>(
+            new CommandDefinition(sql, new { unitCode }, cancellationToken: token)
+        );
         return data.ToList();
     }
 

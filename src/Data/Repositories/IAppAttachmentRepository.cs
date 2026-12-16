@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Security.Claims;
 using System.Threading;
@@ -10,15 +11,20 @@ using Beginor.NetCoreApp.Models;
 namespace Beginor.NetCoreApp.Data.Repositories;
 
 /// <summary>附件表仓储接口</summary>
-public partial interface IAppAttachmentRepository : IRepository<AppAttachmentModel, long> {
+public partial interface IAppAttachmentRepository : IDisposable {
 
     Task<PaginatedResponseModel<AppAttachmentModel>> SearchAsync(
-        AppAttachmentSearchModel model
+        AppAttachmentSearchModel model,
+        CancellationToken token = default
     );
 
     Task<byte[]> GetThumbnailAsync(long id, CancellationToken token = default);
 
-    Task SaveAsync(AppAttachmentModel model, FileInfo file, ClaimsPrincipal user, Thumbnail? thumbnail = null, CancellationToken token = default);
+    Task<AppAttachmentModel> SaveAsync(AppAttachmentModel model, FileInfo file, ClaimsPrincipal user, Thumbnail? thumbnail = null, CancellationToken token = default);
+
+    Task DeleteAsync(long id, CancellationToken token = default);
+
+    Task<AppAttachmentModel?> GetByIdAsync(long id, CancellationToken token = default);
 
     string GetAttachmentStorageDirectory();
 

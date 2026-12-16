@@ -8,18 +8,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 基类与依赖
 
-- 常规仓储继承 `HibernateRepository<Entity, Model, long>`，构造参数：`ISession session, IMapper mapper`。
+- 常规仓储继承 `Disposable`（`Beginor.AppFx.Core`），实现对应接口；构造参数以 `ISession session` 为主，按需附加（如 `IDistributedCache`、`CommonOption`、`IHostEnvironment`、`IFileProvider`）。不再使用 `HibernateRepository<,>` 基类和 AutoMapper。
 - `IdentityRepository` 自行管理 Session，构造参数：`ISessionFactory factory`，实现时调用 `factory.OpenSession()`。
 - 复杂查询优先使用 Dapper + SQL（如递归 CTE），简单查询使用 NHibernate.Linq。
 
 ## 开发约定
 
-- 接口继承 `IRepository<Model, long>`，实现类继承对应 `HibernateRepository<...>`。
-- 接口方法签名以 Model 为入参/出参，不直接暴露 Entity ，但特殊情况下可例外。
-- 增删改操作需要：
-  - 参数校验（`Argument.NotNull` / `ArgumentOutOfRange`）。
-  - 使用事务（`Session.BeginTransaction()`），异常时回滚。
-  - 更新审计字段（`Creator`、`Updater`、`CreatedAt`、`UpdatedAt`）。
-  - 软删除通过设置 `IsDeleted = true` 实现，不物理删除。
-  - 操作完成后调用 `Session.FlushAsync()` 和 `Session.Clear()`。
-- 复杂查询（如树形结构、权限过滤）使用 Dapper + SQL，保持与现有风格一致。
+- 接口继承 `IDisposable`，不再继承 `IRepository<Model, long>`；基类曾提供的 CRUD（`SaveAsync`、`GetByIdAsync`、`UpdateAsync`、`DeleteAsync`、`ExistAsync` 等）在接口中按控制器实际用到的方法显式声明。
+- 接口方法签名以 Model 为入参/出参，不直接暴露 Entity，但特殊情况下可例外（如 `GetByBusinessIdAsync`、`GetEntityByIdAsync`）。
+- Entity 与 Model 的转换使用实体 partial 文件上的 `ToModel()` / `FromModel()`（见 `../Entities/CLAUDE.md`），不再使用 AutoMapper。
+- `SaveAsync` / `UpdateAsync` 返回映射后的 Model（`Task<Model>`），控制器用返回值作为响应，不再依赖 model 原地回填。
+- 新增方法时遵循以下模式：
+  - 按 id 读取用 `session.GetAsync`（返回 null 表示不存在），`session.LoadAsync` 返回代理，仅用于确定存在的实体（如 `UpdateAsync` 前已做存在性检查）。
+  - 存在性检查用 `session.Query<Entity>().AnyAsync(x => x.Id == id)`。
+  - 删除前 `GetAsync` 判空，删除后 `FlushAsync()` + `session.Clear()`。
+  - 操作完成后调用 `session.FlushAsync(token)` 和 `session.Clear()`，`token` 沿方法链路传递。
+  - 涉及用户审计字段的，从 `ClaimsPrincipal` 取用户：`user.GetUserId()` 配合 `session.LoadAsync<AppUserEntity>`。
+- 软删除通过设置 `IsDeleted = true` 实现（配合实体的 `Where = "is_deleted = false"` 过滤），不物理删除。
+- 带本地事务的写操作（如 `AppAttachmentRepository.SaveAsync`、`AppOrganizeUnitRepository` 的编码级联更新）：`session.BeginTransaction()`，成功提交、异常回滚，文件移动等副作用放在事务提交之后。
+- 仓储在 DI 中按 `t.Name.EndsWith("Repository")` 约定注册为 Scoped（见 `../ServiceCollectionExtensions.cs`）。
+- 复杂查询（如树形结构、权限过滤、菜单递归）使用 Dapper + SQL，保持与现有风格一致。

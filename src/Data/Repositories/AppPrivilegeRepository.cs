@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Beginor.AppFx.Core;
-using Beginor.AppFx.Repository.Hibernate;
 using NHibernate;
 using NHibernate.AspNetCore.Identity;
 using NHibernate.Linq;
@@ -17,46 +15,46 @@ namespace Beginor.NetCoreApp.Data.Repositories;
 
 /// <summary>系统权限仓储实现</summary>
 public partial class AppPrivilegeRepository(
-    ISession session,
-    IMapper mapper
-) : HibernateRepository<AppPrivilegeEntity, AppPrivilegeModel, long>(session, mapper), IAppPrivilegeRepository {
+    ISession session
+) : Disposable, IAppPrivilegeRepository {
 
     public async Task<PaginatedResponseModel<AppPrivilegeModel>> SearchAsync(
-        AppPrivilegeSearchModel model
+        AppPrivilegeSearchModel model,
+        CancellationToken token = default
     ) {
-        var query = Session.Query<AppPrivilegeEntity>();
+        var query = session.Query<AppPrivilegeEntity>();
         if (!string.IsNullOrEmpty(model.Module)) {
             query = query.Where(p => p.Module == model.Module);
         }
-        var total = await query.LongCountAsync();
+        var total = await query.LongCountAsync(token);
         var data = await query.OrderByDescending(e => e.Id)
             .Skip(model.Skip).Take(model.Take)
-            .ToListAsync();
+            .ToListAsync(token);
         return new PaginatedResponseModel<AppPrivilegeModel> {
             Total = total,
-            Data = Mapper.Map<IList<AppPrivilegeModel>>(data),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
     }
 
     /// <summary>返回权限表的所有模块</summary>
-    public async Task<IList<string>> GetModulesAsync() {
-        var modules = await Session.Query<AppPrivilegeEntity>()
+    public async Task<IList<string>> GetModulesAsync(CancellationToken token = default) {
+        var modules = await session.Query<AppPrivilegeEntity>()
             .Select(p => p.Module!)
             .Distinct()
-            .ToListAsync();
+            .ToListAsync(token);
         return modules;
     }
 
     /// <summary>同步必须的权限</summary>
-    public async Task SyncRequiredAsync(IEnumerable<string> names) {
+    public async Task SyncRequiredAsync(IEnumerable<string> names, CancellationToken token = default) {
         foreach (var name in names) {
             if (string.IsNullOrEmpty(name)) {
                 continue;
             }
-            var exists = await Session.Query<AppPrivilegeEntity>()
-                .AnyAsync(e => e.Name == name);
+            var exists = await session.Query<AppPrivilegeEntity>()
+                .AnyAsync(e => e.Name == name, token);
             if (exists) {
                 continue;
             }
@@ -67,33 +65,34 @@ public partial class AppPrivilegeRepository(
                 Description = string.Empty,
                 IsRequired = true
             };
-            await Session.SaveAsync(entity);
+            await session.SaveAsync(entity, token);
         }
+        await session.FlushAsync(token);
     }
 
-    public override async Task DeleteAsync(
+    public async Task DeleteAsync(
         long id,
-        CancellationToken token = new CancellationToken()
+        CancellationToken token = default
     ) {
-        var tx = Session.BeginTransaction();
+        var tx = session.BeginTransaction();
         try {
-            var entity = await Session.GetAsync<AppPrivilegeEntity>(id, token);
+            var entity = await session.GetAsync<AppPrivilegeEntity>(id, token);
             if (entity == null) {
                 return;
             }
             if (entity.IsRequired) {
                 throw new InvalidOperationException("无法删除必须的权限！");
             }
-            await Session.DeleteAsync(entity, token);
+            await session.DeleteAsync(entity, token);
             // delete privileges in role claims;
-            var claims = await Session.Query<IdentityRoleClaim>()
+            var claims = await session.Query<IdentityRoleClaim>()
                 .Where(c => c.ClaimValue == entity.Name && c.ClaimType == AppClaimTypes.Privilege)
                 .ToListAsync();
             foreach (var claim in claims) {
-                await Session.DeleteAsync(claim, token);
+                await session.DeleteAsync(claim, token);
             }
-            await Session.FlushAsync(token);
-            Session.Clear();
+            await session.FlushAsync(token);
+            session.Clear();
             await tx.CommitAsync();
         }
         catch (Exception) {
@@ -102,11 +101,48 @@ public partial class AppPrivilegeRepository(
         }
     }
 
-    public async Task<IList<AppPrivilegeModel>> GetByNamesAsync(IList<string> names) {
-        var entities = await Session.Query<AppPrivilegeEntity>()
+    public async Task<IList<AppPrivilegeModel>> GetByNamesAsync(IList<string> names, CancellationToken token = default) {
+        var entities = await session.Query<AppPrivilegeEntity>()
             .Where(p => names.Contains(p.Name!))
-            .ToListAsync();
-        return Mapper.Map<IList<AppPrivilegeModel>>(entities);
+            .ToListAsync(token);
+        return entities.Select(x => x.ToModel()).ToList();
+    }
+
+    public async Task SaveAsync(AppPrivilegeModel model, CancellationToken token = default) {
+        var entity = new AppPrivilegeEntity();
+        entity.FromModel(model);
+        await session.SaveAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        model.Id = entity.Id.ToString();
+    }
+
+    public async Task<AppPrivilegeModel?> GetByIdAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppPrivilegeEntity>(id, token);
+        return entity?.ToModel();
+    }
+
+    public async Task UpdateAsync(long id, AppPrivilegeModel model, CancellationToken token = default) {
+        var entity = await session.LoadAsync<AppPrivilegeEntity>(id, token);
+        entity.FromModel(model);
+        entity.Id = id;
+        await session.UpdateAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+    }
+
+    public async Task<bool> ExistAsync(long id, CancellationToken token = default) {
+        return await session.Query<AppPrivilegeEntity>()
+            .AnyAsync(x => x.Id == id, token);
+    }
+
+    public async Task<IList<AppPrivilegeModel>> GetAllAsync(CancellationToken token = default) {
+        var entities = await session.Query<AppPrivilegeEntity>().ToListAsync(token);
+        return entities.Select(x => x.ToModel()).ToList();
+    }
+
+    public async Task<long> CountAllAsync(CancellationToken token = default) {
+        return await session.Query<AppPrivilegeEntity>().LongCountAsync(token);
     }
 
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,10 +10,10 @@ using Beginor.NetCoreApp.Models;
 namespace Beginor.NetCoreApp.Data.Repositories;
 
 /// <summary>组织单元 仓储接口</summary>
-public partial interface IAppOrganizeUnitRepository : IRepository<AppOrganizeUnitModel, long> {
+public partial interface IAppOrganizeUnitRepository : IDisposable {
 
     /// <summary>搜索 组织单元 ，返回分页结果。</summary>
-    Task<PaginatedResponseModel<AppOrganizeUnitModel>> SearchAsync(AppOrganizeUnitSearchModel model, ClaimsPrincipal user);
+    Task<PaginatedResponseModel<AppOrganizeUnitModel>> SearchAsync(AppOrganizeUnitSearchModel model, ClaimsPrincipal user, CancellationToken token = default);
 
     Task<AppOrganizeUnitEntity> GetDefaultAsync(CancellationToken token = default);
 
@@ -20,9 +21,9 @@ public partial interface IAppOrganizeUnitRepository : IRepository<AppOrganizeUni
 
     Task<AppOrganizeUnitEntity> GetEntityByIdAsync(long unitId, ClaimsPrincipal user, CancellationToken token = default);
 
-    Task SaveAsync(AppOrganizeUnitModel model, ClaimsPrincipal user, CancellationToken token = default);
+    Task<AppOrganizeUnitModel> SaveAsync(AppOrganizeUnitModel model, ClaimsPrincipal user, CancellationToken token = default);
 
-    Task UpdateAsync(long id, AppOrganizeUnitModel model, ClaimsPrincipal user, CancellationToken token = default);
+    Task<AppOrganizeUnitModel> UpdateAsync(long id, AppOrganizeUnitModel model, ClaimsPrincipal user, CancellationToken token = default);
 
     Task DeleteAsync(long id, ClaimsPrincipal user, CancellationToken token = default);
 

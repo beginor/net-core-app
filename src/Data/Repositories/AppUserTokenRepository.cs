@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Distributed;
-using AutoMapper;
 using Beginor.AppFx.Core;
-using Beginor.AppFx.Repository.Hibernate;
 using NHibernate;
 using NHibernate.Linq;
 using Beginor.NetCoreApp.Common;
@@ -17,10 +15,9 @@ namespace Beginor.NetCoreApp.Data.Repositories;
 /// <summary>用户凭证仓储实现</summary>
 public partial class AppUserTokenRepository(
     ISession session,
-    IMapper mapper,
     IDistributedCache cache,
     CommonOption commonOption
-) : HibernateRepository<AppUserTokenEntity, AppUserTokenModel, long>(session, mapper), IAppUserTokenRepository {
+) : Disposable, IAppUserTokenRepository {
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
@@ -32,9 +29,10 @@ public partial class AppUserTokenRepository(
     /// <summary>搜索 用户凭证 ，返回分页结果。</summary>
     public async Task<PaginatedResponseModel<AppUserTokenModel>> SearchAsync(
         AppUserTokenSearchModel model,
-        string userId = ""
+        string userId = "",
+        CancellationToken token = default
     ) {
-        var query = Session.Query<AppUserTokenEntity>();
+        var query = session.Query<AppUserTokenEntity>();
         if (userId.IsNotNullOrEmpty()) {
             query = query.Where(e => e.User!.Id == userId);
         }
@@ -42,23 +40,23 @@ public partial class AppUserTokenRepository(
         if (keywords.IsNotNullOrEmpty()) {
             query = query.Where(e => e.Name!.Contains(keywords!) || e.Value == keywords);
         }
-        var total = await query.LongCountAsync();
+        var total = await query.LongCountAsync(token);
         var data = await query.OrderByDescending(e => e.Id)
             .Skip(model.Skip).Take(model.Take)
-            .ToListAsync();
+            .ToListAsync(token);
         return new PaginatedResponseModel<AppUserTokenModel> {
             Total = total,
-            Data = Mapper.Map<IList<AppUserTokenModel>>(data),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
     }
 
-    public async Task<AppUserTokenEntity?> GetTokenByValueAsync(string tokenValue) {
+    public async Task<AppUserTokenEntity?> GetTokenByValueAsync(string tokenValue, CancellationToken token = default) {
         var key = string.Format(CacheKeyFormat.UserToken, tokenValue);
-        var entity = await cache.GetAsync<AppUserTokenEntity>(key);
+        var entity = await cache.GetAsync<AppUserTokenEntity>(key, token);
         if (entity == null) {
-            entity = await Session.Query<AppUserTokenEntity>()
+            entity = await session.Query<AppUserTokenEntity>()
                 .Where(tkn => tkn.Value == tokenValue)
                 .Select(tk => new AppUserTokenEntity {
                     Id = tk.Id,
@@ -76,64 +74,104 @@ public partial class AppUserTokenRepository(
                         LockoutEnabled = tk.User.LockoutEnabled,
                         LockoutEndUnixTimeSeconds = tk.User.LockoutEndUnixTimeSeconds
                     }
-                }).FirstOrDefaultAsync();
+                }).FirstOrDefaultAsync(token);
             if (entity != null) {
                 await cache.SetAsync<AppUserTokenEntity>(
                     string.Format(CacheKeyFormat.UserToken, entity.Value!),
                     entity,
-                    commonOption.Cache.MemoryExpiration
+                    commonOption.Cache.MemoryExpiration,
+                    token
                 );
             }
         }
         return entity;
     }
 
-    public async Task<AppUserTokenModel?> GetTokenForUserAsync(long id, string userId) {
-        var entity = await Session.Query<AppUserTokenEntity>()
-            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId);
-        return entity == null ? null : Mapper.Map<AppUserTokenModel>(entity);
+    public async Task<AppUserTokenModel?> GetTokenForUserAsync(long id, string userId, CancellationToken token = default) {
+        var entity = await session.Query<AppUserTokenEntity>()
+            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
+        return entity?.ToModel();
     }
 
-    public async Task SaveTokenForUserAsync(AppUserTokenModel model, AppUserEntity user) {
-        var entity = Mapper.Map<AppUserTokenEntity>(model);
+    public async Task SaveTokenForUserAsync(AppUserTokenModel model, AppUserEntity user, CancellationToken token = default) {
+        var entity = new AppUserTokenEntity();
+        entity.FromModel(model);
         entity.User = user;
         entity.UpdatedAt = DateTime.Now;
-        await Session.SaveAsync(entity);
-        await Session.FlushAsync();
-        Session.Clear();
-        Mapper.Map(entity, model);
+        await session.SaveAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        model.Id = entity.Id.ToString();
     }
 
-    public async Task<bool> ExistsAsync(long id, string userId) {
-        return await Session.Query<AppUserTokenEntity>()
-            .AnyAsync(tkn => tkn.Id == id && tkn.User!.Id == userId);
+    public async Task<bool> ExistsAsync(long id, string userId, CancellationToken token = default) {
+        return await session.Query<AppUserTokenEntity>()
+            .AnyAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
     }
 
-    public async Task UpdateTokenForUserAsync(long id, AppUserTokenModel model, AppUserEntity user) {
-        var entity = await Session.Query<AppUserTokenEntity>()
-            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == user.Id);
+    public async Task UpdateTokenForUserAsync(long id, AppUserTokenModel model, AppUserEntity user, CancellationToken token = default) {
+        var entity = await session.Query<AppUserTokenEntity>()
+            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == user.Id, token);
         if (entity == null) {
             throw new Exception($"entity AppUserToken with id {id} is null");
         }
-        await cache.RemoveAsync(entity.Value!);
-        Mapper.Map(model, entity);
+        await cache.RemoveAsync(entity.Value!, token);
+        entity.FromModel(model);
         entity.User = user;
         entity.UpdatedAt = DateTime.Now;
-        await Session.UpdateAsync(entity);
-        await Session.FlushAsync();
-        Session.Clear();
-        Mapper.Map(entity, model);
+        await session.UpdateAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
     }
 
-    public async Task DeleteTokenForUserAsync(long id, string userId) {
-        var entity = await Session.Query<AppUserTokenEntity>()
-            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId);
+    public async Task DeleteTokenForUserAsync(long id, string userId, CancellationToken token = default) {
+        var entity = await session.Query<AppUserTokenEntity>()
+            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
         if (entity != null) {
-            await cache.RemoveAsync(entity.Value!);
-            await Session.DeleteAsync(entity);
-            await Session.FlushAsync();
-            Session.Clear();
+            await cache.RemoveAsync(entity.Value!, token);
+            await session.DeleteAsync(entity, token);
+            await session.FlushAsync(token);
+            session.Clear();
         }
+    }
+
+    public async Task SaveAsync(AppUserTokenModel model, CancellationToken token = default) {
+        var entity = new AppUserTokenEntity();
+        entity.FromModel(model);
+        await session.SaveAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        model.Id = entity.Id.ToString();
+    }
+
+    public async Task DeleteAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppUserTokenEntity>(id, token);
+        if (entity != null) {
+            await cache.RemoveAsync(entity.Value!, token);
+            await session.DeleteAsync(entity, token);
+            await session.FlushAsync(token);
+            session.Clear();
+        }
+    }
+
+    public async Task<AppUserTokenModel?> GetByIdAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppUserTokenEntity>(id, token);
+        return entity?.ToModel();
+    }
+
+    public async Task UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default) {
+        var entity = await session.LoadAsync<AppUserTokenEntity>(id, token);
+        entity.FromModel(model);
+        entity.Id = id;
+        await cache.RemoveAsync(entity.Value!, token);
+        await session.UpdateAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+    }
+
+    public async Task<bool> ExistAsync(long id, CancellationToken token = default) {
+        return await session.Query<AppUserTokenEntity>()
+            .AnyAsync(x => x.Id == id, token);
     }
 
 }

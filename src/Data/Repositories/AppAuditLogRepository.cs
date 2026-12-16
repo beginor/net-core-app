@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Dapper;
 using NHibernate;
 using NHibernate.Linq;
-using NHIdentityUser = NHibernate.AspNetCore.Identity.IdentityUser;
 using Beginor.AppFx.Core;
-using Beginor.AppFx.Repository.Hibernate;
 using Beginor.NetCoreApp.Data.Entities;
 using Beginor.NetCoreApp.Models;
 
@@ -16,16 +14,16 @@ namespace Beginor.NetCoreApp.Data.Repositories;
 
 /// <summary>审计日志仓储实现</summary>
 public partial class AppAuditLogRepository(
-    ISession session,
-    IMapper mapper
-) : HibernateRepository<AppAuditLogEntity, AppAuditLogModel, long>(session, mapper), IAppAuditLogRepository {
+    ISession session
+) : Disposable, IAppAuditLogRepository {
 
     public async Task<PaginatedResponseModel<AppAuditLogModel>> SearchAsync(
-        AppAuditLogSearchModel model
+        AppAuditLogSearchModel model,
+        CancellationToken token = default
     ) {
         var startDate = model.StartDate.GetValueOrDefault(DateTime.Today);
         var endDate = model.EndDate.GetValueOrDefault(DateTime.Today).AddDays(1);
-        var query = Session.Query<AppAuditLogEntity>().Where(
+        var query = session.Query<AppAuditLogEntity>().Where(
             log => log.StartAt >= startDate && log.StartAt < endDate
         );
 
@@ -33,20 +31,34 @@ public partial class AppAuditLogRepository(
             var userName = model.UserName;
             query = query.Where(log => log.UserName!.Contains(userName!));
         }
-        var total = await query.LongCountAsync();
+        var total = await query.LongCountAsync(token);
         var data = await query.OrderByDescending(e => e.Id)
             .Skip(model.Skip)
             .Take(model.Take)
-            .ToListAsync();
+            .ToListAsync(token);
         return new PaginatedResponseModel<AppAuditLogModel> {
             Total = total,
-            Data = Mapper.Map<IList<AppAuditLogModel>>(data),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
     }
 
-    public async Task<PaginatedResponseModel<AppAuditLogTrafficStatModel>> StatTrafficAsync(DateTime startDate, DateTime endDate) {
+    public async Task SaveAsync(AppAuditLogModel model, CancellationToken token = default) {
+        var entity = new AppAuditLogEntity();
+        entity.FromModel(model);
+        await session.SaveAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        model.Id = entity.Id.ToString();
+    }
+
+    public async Task<AppAuditLogModel?> GetByIdAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppAuditLogEntity>(id, token);
+        return entity?.ToModel();
+    }
+
+    public async Task<PaginatedResponseModel<AppAuditLogTrafficStatModel>> StatTrafficAsync(DateTime startDate, DateTime endDate, CancellationToken token = default) {
         var sql = """
             with logs as (
               select
@@ -75,7 +87,7 @@ public partial class AppAuditLogRepository(
             from date_range left join logs on logs.request_date = date_range.date
             order by date_range.date;
             """;
-        var conn = Session.Connection;
+        var conn = session.Connection;
         var trafics = await conn.QueryAsync<AppAuditLogTrafficStatModel>(
             sql, new { startDate, endDate }
         );
@@ -85,8 +97,8 @@ public partial class AppAuditLogRepository(
         return result;
     }
 
-    public async Task<PaginatedResponseModel<AppAuditLogStatusStatModel>> StatStatusAsync(DateTime startDate, DateTime endDate) {
-        var query = Session.Query<AppAuditLogEntity>()
+    public async Task<PaginatedResponseModel<AppAuditLogStatusStatModel>> StatStatusAsync(DateTime startDate, DateTime endDate, CancellationToken token = default) {
+        var query = session.Query<AppAuditLogEntity>()
             .Where(log => log.StartAt >= startDate && log.StartAt < endDate)
             .GroupBy(log => log.ResponseCode)
             .Select(g => new AppAuditLogStatusStatModel {
@@ -94,12 +106,12 @@ public partial class AppAuditLogRepository(
                 RequestCount = g.Count()
             }).OrderBy(x => x.StatusCode);
         var result = new PaginatedResponseModel<AppAuditLogStatusStatModel> {
-            Data = await query.ToListAsync()
+            Data = await query.ToListAsync(token)
         };
         return result;
     }
 
-    public async Task<PaginatedResponseModel<AppAuditLogDurationStatModel>> StatDurationAsync(DateTime startDate, DateTime endDate) {
+    public async Task<PaginatedResponseModel<AppAuditLogDurationStatModel>> StatDurationAsync(DateTime startDate, DateTime endDate, CancellationToken token = default) {
         var sql = @"
             select substr(logs.duration, 3) as duration, logs.request_count from (
                 select
@@ -118,7 +130,7 @@ public partial class AppAuditLogRepository(
             ) as logs
             order by logs.duration;
         ";
-        var conn = Session.Connection;
+        var conn = session.Connection;
         var durations = await conn.QueryAsync<AppAuditLogDurationStatModel>(sql, new { startDate, endDate});
         var result = new PaginatedResponseModel<AppAuditLogDurationStatModel> {
             Data = durations.ToList()
@@ -126,8 +138,8 @@ public partial class AppAuditLogRepository(
         return result;
     }
 
-    public async Task<PaginatedResponseModel<AppAuditLogUserStatModel>> StatUserAsync(DateTime startDate, DateTime endDate) {
-        var query = Session.Query<AppAuditLogEntity>()
+    public async Task<PaginatedResponseModel<AppAuditLogUserStatModel>> StatUserAsync(DateTime startDate, DateTime endDate, CancellationToken token = default) {
+        var query = session.Query<AppAuditLogEntity>()
             .Where(log => log.StartAt >= startDate && log.StartAt < endDate)
             .GroupBy(log => log.UserName!)
             .Select(g => new AppAuditLogUserStatModel {
@@ -135,7 +147,7 @@ public partial class AppAuditLogRepository(
                 RequestCount = g.Count()
             })
             .OrderBy(x => x.RequestCount);
-        var data = await query.ToListAsync();
+        var data = await query.ToListAsync(token);
 
         var userData = new List<AppAuditLogUserStatModel>();
 
@@ -168,8 +180,8 @@ public partial class AppAuditLogRepository(
         return result;
     }
 
-    public async Task<PaginatedResponseModel<AppAuditLogIpStatModel>> StatIpAsync(DateTime startDate, DateTime endDate) {
-        var query = Session.Query<AppAuditLogEntity>()
+    public async Task<PaginatedResponseModel<AppAuditLogIpStatModel>> StatIpAsync(DateTime startDate, DateTime endDate, CancellationToken token = default) {
+        var query = session.Query<AppAuditLogEntity>()
             .Where(log => log.StartAt >= startDate && log.StartAt < endDate)
             .GroupBy(log => log.Ip!)
             .Select(g => new AppAuditLogIpStatModel {
@@ -178,7 +190,7 @@ public partial class AppAuditLogRepository(
             })
             .OrderByDescending(x => x.RequestCount);
         var result = new PaginatedResponseModel<AppAuditLogIpStatModel> {
-            Data = await query.ToListAsync()
+            Data = await query.ToListAsync(token)
         };
         return result;
     }

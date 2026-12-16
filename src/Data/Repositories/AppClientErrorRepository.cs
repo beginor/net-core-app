@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Beginor.AppFx.Core;
-using Beginor.AppFx.Repository.Hibernate;
 using NHibernate;
 using NHibernate.Linq;
 using Beginor.NetCoreApp.Data.Entities;
@@ -14,26 +12,63 @@ namespace Beginor.NetCoreApp.Data.Repositories;
 
 /// <summary>程序客户端错误记录仓储实现</summary>
 public partial class AppClientErrorRepository(
-    ISession session,
-    IMapper mapper
-) : HibernateRepository<AppClientErrorEntity, AppClientErrorModel, long>(session, mapper), IAppClientErrorRepository {
+    ISession session
+) : Disposable, IAppClientErrorRepository {
 
     /// <summary>搜索 程序客户端错误记录 ，返回分页结果。</summary>
     public async Task<PaginatedResponseModel<AppClientErrorModel>> SearchAsync(
-        AppClientErrorSearchModel model
+        AppClientErrorSearchModel model,
+        CancellationToken token = default
     ) {
-        var query = Session.Query<AppClientErrorEntity>();
+        var query = session.Query<AppClientErrorEntity>();
         // todo: 添加自定义查询；
-        var total = await query.LongCountAsync();
+        var total = await query.LongCountAsync(token);
         var data = await query.OrderByDescending(e => e.Id)
             .Skip(model.Skip).Take(model.Take)
-            .ToListAsync();
+            .ToListAsync(token);
         return new PaginatedResponseModel<AppClientErrorModel> {
             Total = total,
-            Data = Mapper.Map<IList<AppClientErrorModel>>(data),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
+    }
+
+    public async Task SaveAsync(AppClientErrorModel model, CancellationToken token = default) {
+        var entity = new AppClientErrorEntity();
+        entity.FromModel(model);
+        await session.SaveAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        model.Id = entity.Id.ToString();
+    }
+
+    public async Task DeleteAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppClientErrorEntity>(id, token);
+        if (entity != null) {
+            await session.DeleteAsync(entity, token);
+            await session.FlushAsync(token);
+            session.Clear();
+        }
+    }
+
+    public async Task<AppClientErrorModel?> GetByIdAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppClientErrorEntity>(id, token);
+        return entity?.ToModel();
+    }
+
+    public async Task UpdateAsync(long id, AppClientErrorModel model, CancellationToken token = default) {
+        var entity = await session.LoadAsync<AppClientErrorEntity>(id, token);
+        entity.FromModel(model);
+        entity.Id = id;
+        await session.UpdateAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+    }
+
+    public async Task<bool> ExistAsync(long id, CancellationToken token = default) {
+        return await session.Query<AppClientErrorEntity>()
+            .AnyAsync(x => x.Id == id, token);
     }
 
 }

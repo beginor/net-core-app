@@ -2,12 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.FileProviders;
-using AutoMapper;
 using Beginor.AppFx.Core;
-using Beginor.AppFx.Repository.Hibernate;
 using NHibernate;
 using NHibernate.Linq;
 using Beginor.NetCoreApp.Common;
@@ -19,11 +18,10 @@ namespace Beginor.NetCoreApp.Data.Repositories;
 /// <summary>应用存储仓储实现</summary>
 public partial class AppStorageRepository(
     ISession session,
-    IMapper mapper,
     IDistributedCache cache,
     CommonOption commonOption,
     IFileProvider fileProvider
-) : HibernateRepository<AppStorageEntity, AppStorageModel, long>(session, mapper), IAppStorageRepository {
+) : Disposable, IAppStorageRepository {
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
@@ -34,29 +32,30 @@ public partial class AppStorageRepository(
 
     /// <summary>搜索 应用存储 ，返回分页结果。</summary>
     public async Task<PaginatedResponseModel<AppStorageModel>> SearchAsync(
-        AppStorageSearchModel model
+        AppStorageSearchModel model,
+        CancellationToken token = default
     ) {
-        var query = Session.Query<AppStorageEntity>();
+        var query = session.Query<AppStorageEntity>();
         var keywords = model.Keywords;
         if (keywords.IsNotNullOrEmpty()) {
             query = query.Where(
                 f => f.AliasName!.Contains(keywords!) || f.RootFolder!.Contains(keywords!)
             );
         }
-        var total = await query.LongCountAsync();
+        var total = await query.LongCountAsync(token);
         var data = await query.OrderByDescending(e => e.Id)
             .Skip(model.Skip).Take(model.Take)
-            .ToListAsync();
+            .ToListAsync(token);
         return new PaginatedResponseModel<AppStorageModel> {
             Total = total,
-            Data = Mapper.Map<IList<AppStorageModel>>(data),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
     }
 
-    public async Task<AppStorageBrowseModel?> GetFolderContentAsync(AppStorageBrowseModel model) {
-        var storage = await GetFromCacheByAliasAsync(model.Alias!);
+    public async Task<AppStorageBrowseModel?> GetFolderContentAsync(AppStorageBrowseModel model, CancellationToken token = default) {
+        var storage = await GetFromCacheByAliasAsync(model.Alias!, token);
         if (storage == null) {
             return null;
         }
@@ -81,10 +80,10 @@ public partial class AppStorageRepository(
         return model;
     }
 
-    public async Task<Stream?> GetFileContentAsync(string alias, string path) {
+    public async Task<Stream?> GetFileContentAsync(string alias, string path, CancellationToken token = default) {
         Argument.NotNullOrEmpty(alias, nameof(alias));
         Argument.NotNullOrEmpty(path, nameof(path));
-        var storage = await GetFromCacheByAliasAsync(alias);
+        var storage = await GetFromCacheByAliasAsync(alias, token);
         if (storage == null) {
             return null;
         }
@@ -101,14 +100,14 @@ public partial class AppStorageRepository(
         }
     }
 
-    public async Task<string> GetPhysicalPathAsync(string fullPath) {
+    public async Task<string> GetPhysicalPathAsync(string fullPath, CancellationToken token = default) {
         var idx = fullPath.IndexOf(':');
         if (idx == -1) {
             throw new ArgumentException($"{fullPath} does not contain an alias!");
         }
         var alias = fullPath.Substring(0, idx);
         var subPath = fullPath.Substring(idx + 1);
-        var storage = await GetFromCacheByAliasAsync(alias);
+        var storage = await GetFromCacheByAliasAsync(alias, token);
         if (storage == null) {
             return string.Empty;
         }
@@ -139,12 +138,50 @@ public partial class AppStorageRepository(
         return string.Empty;
     }
 
-    private async Task<AppStorageEntity?> GetFromCacheByAliasAsync(string alias) {
+    public async Task SaveAsync(AppStorageModel model, CancellationToken token = default) {
+        var entity = new AppStorageEntity();
+        entity.FromModel(model);
+        await session.SaveAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+        model.Id = entity.Id.ToString();
+    }
+
+    public async Task DeleteAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppStorageEntity>(id, token);
+        if (entity != null) {
+            await session.DeleteAsync(entity, token);
+            await session.FlushAsync(token);
+            session.Clear();
+        }
+    }
+
+    public async Task<AppStorageModel?> GetByIdAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppStorageEntity>(id, token);
+        return entity?.ToModel();
+    }
+
+    public async Task UpdateAsync(long id, AppStorageModel model, CancellationToken token = default) {
+        var entity = await session.LoadAsync<AppStorageEntity>(id, token);
+        entity.FromModel(model);
+        entity.Id = id;
+        await session.UpdateAsync(entity, token);
+        await session.FlushAsync(token);
+        session.Clear();
+    }
+
+    public async Task<bool> ExistAsync(long id, CancellationToken token = default) {
+        return await session.Query<AppStorageEntity>()
+            .AnyAsync(x => x.Id == id, token);
+    }
+
+    private async Task<AppStorageEntity?> GetFromCacheByAliasAsync(string alias, CancellationToken token = default) {
         var key = string.Format(CacheKeyFormat.Storage, alias);
-        var cachedStorage = await cache.GetAsync<AppStorageEntity>(key);
+        var cachedStorage = await cache.GetAsync<AppStorageEntity>(key, token);
         if (cachedStorage == null) {
-            var storage = await Session.Query<AppStorageEntity>().FirstOrDefaultAsync(
-                x => x.AliasName == alias
+            var storage = await session.Query<AppStorageEntity>().FirstOrDefaultAsync(
+                x => x.AliasName == alias,
+                token
             );
             if (storage == null) {
                 return null;

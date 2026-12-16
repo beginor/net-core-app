@@ -6,11 +6,9 @@ using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
-using AutoMapper;
 using NHibernate;
 using NHibernate.Linq;
 using Beginor.AppFx.Core;
-using Beginor.AppFx.Repository.Hibernate;
 
 using Beginor.NetCoreApp.Common;
 using Beginor.NetCoreApp.Data.Entities;
@@ -21,22 +19,21 @@ namespace Beginor.NetCoreApp.Data.Repositories;
 /// <summary>附件表仓储实现</summary>
 public partial class AppAttachmentRepository(
     ISession session,
-    IMapper mapper,
     IHostEnvironment env,
     CommonOption commonOption
-) : HibernateRepository<AppAttachmentEntity, AppAttachmentModel, long>(session, mapper),
-    IAppAttachmentRepository {
+) : Disposable, IAppAttachmentRepository {
 
     /// <summary>附件表搜索，返回分页结果。</summary>
     public async Task<PaginatedResponseModel<AppAttachmentModel>> SearchAsync(
-        AppAttachmentSearchModel model
+        AppAttachmentSearchModel model,
+        CancellationToken token = default
     ) {
-        var query = Session.Query<AppAttachmentEntity>();
+        var query = session.Query<AppAttachmentEntity>();
         var businessId = model.BusinessId.GetValueOrDefault(0);
         if (businessId > 0) {
             query = query.Where(e => e.BusinessId == businessId);
         }
-        var total = await query.LongCountAsync();
+        var total = await query.LongCountAsync(token);
         var data = await query.OrderByDescending(e => e.Id)
             .Skip(model.Skip).Take(model.Take)
             .Select(x => new AppAttachmentEntity {
@@ -52,34 +49,35 @@ public partial class AppAttachmentRepository(
                 },
                 CreatedAt = x.CreatedAt,
             })
-            .ToListAsync();
+            .ToListAsync(token);
         return new PaginatedResponseModel<AppAttachmentModel> {
             Total = total,
-            Data = Mapper.Map<IList<AppAttachmentModel>>(data),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
     }
 
-    public async Task SaveAsync(
+    public async Task<AppAttachmentModel> SaveAsync(
         AppAttachmentModel model,
         FileInfo file,
         ClaimsPrincipal user,
         Thumbnail? thumbnail = null,
         CancellationToken token = default
     ) {
-        var entity = Mapper.Map<AppAttachmentEntity>(model);
+        var entity = new AppAttachmentEntity();
+        entity.FromModel(model);
         var isLocalTrans = false;
-        var trans = Session.GetCurrentTransaction();
+        var trans = session.GetCurrentTransaction();
         if (trans == null) {
-            trans = Session.BeginTransaction();
+            trans = session.BeginTransaction();
             isLocalTrans = true;
         }
         try {
-            entity.Creator = await Session.GetAsync<AppUserEntity>(user.GetUserId(), token);
+            entity.Creator = await session.GetAsync<AppUserEntity>(user.GetUserId(), token);
             entity.CreatedAt = DateTime.Now;
-            await Session.SaveAsync(entity, token);
-            await Session.FlushAsync(token);
+            await session.SaveAsync(entity, token);
+            await session.FlushAsync(token);
             thumbnail ??= FileHelper.GetThumbnail(file.FullName, env);
             await SaveThumbnailAsync(entity.Id, thumbnail.Content, token);
             var today = DateTime.Today;
@@ -95,15 +93,15 @@ public partial class AppAttachmentRepository(
             }
             var filePath = Path.Combine(todayFolder, $"{entity.Id}{file.Extension}");
             entity.FilePath = filePath;
-            await Session.FlushAsync(token);
+            await session.FlushAsync(token);
             if (isLocalTrans) {
                 await trans.CommitAsync(token);
             }
             // Move file after transaction commit to avoid orphan files
             var destFolder = Path.Combine(storageDir, filePath);
             file.MoveTo(destFolder);
-            Session.Clear();
-            Mapper.Map(entity, model);
+            session.Clear();
+            return entity.ToModel();
         }
         catch (Exception) {
             if (isLocalTrans) {
@@ -118,7 +116,7 @@ public partial class AppAttachmentRepository(
         byte[] content,
         CancellationToken token = default
     ) {
-        var query = Session.CreateSQLQuery(
+        var query = session.CreateSQLQuery(
             "update public.app_attachments set content = :content where id = :id"
         );
         query.SetBinary("content", content);
@@ -127,7 +125,7 @@ public partial class AppAttachmentRepository(
     }
 
     public async Task<byte[]> GetThumbnailAsync(long id, CancellationToken token = default) {
-        var query = Session.CreateSQLQuery(
+        var query = session.CreateSQLQuery(
             "select content from public.app_attachments where id = :id"
         );
         query.AddScalar("content", NHibernateUtil.Binary);
@@ -161,8 +159,22 @@ public partial class AppAttachmentRepository(
         return folder;
     }
 
+    public async Task DeleteAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppAttachmentEntity>(id, token);
+        if (entity != null) {
+            await session.DeleteAsync(entity, token);
+            await session.FlushAsync(token);
+            session.Clear();
+        }
+    }
+
+    public async Task<AppAttachmentModel?> GetByIdAsync(long id, CancellationToken token = default) {
+        var entity = await session.GetAsync<AppAttachmentEntity>(id, token);
+        return entity?.ToModel();
+    }
+
     public async Task<int> DeleteByBusinessIdAsync(long businessId, CancellationToken token = default) {
-        var sqlQuery = Session.CreateSQLQuery(
+        var sqlQuery = session.CreateSQLQuery(
             "delete from public.app_attachments where business_id = :businessId"
         );
         sqlQuery.SetInt64("businessId", businessId);
