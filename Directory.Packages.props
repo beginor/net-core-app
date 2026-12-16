@@ -11,30 +11,30 @@
   </ItemDefinitionGroup>
   -->
   <ItemGroup>
-    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="AutoMapper" Version="17.0.0" />
-    <PackageVersion Include="Dapper" Version="2.1.89" />
+    <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="NHibernate" Version="5.7.1" />
     <PackageVersion Include="NHibernate.Mapping.Attributes" Version="5.1.0" />
-    <PackageVersion Include="NHibernate.AspNetCore.Identity" Version="10.0.5" />
-    <PackageVersion Include="NHibernate.Extensions.Npgsql" Version="10.0.6" />
-    <PackageVersion Include="NHibernate.Extensions.NetCore" Version="10.0.6" />
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <PackageVersion Include="NHibernate.AspNetCore.Identity" Version="11.0.0" />
+    <PackageVersion Include="NHibernate.Extensions.Npgsql" Version="11.0.0" />
+    <PackageVersion Include="NHibernate.Extensions.NetCore" Version="11.0.0" />
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
     <PackageVersion Include="NUnit" Version="5.0.0" />
-    <PackageVersion Include="NUnit3TestAdapter" Version="6.3.1" />
-    <PackageVersion Include="SkiaSharp" Version="4.157.0" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.157.0" />
-    <PackageVersion Include="Beginor.AppFx.Api" Version="10.0.8" />
-    <PackageVersion Include="Beginor.AppFx.Core" Version="10.0.8" />
-    <PackageVersion Include="Beginor.AppFx.DependencyInjection" Version="10.0.8" />
-    <PackageVersion Include="Beginor.AppFx.Logging.Log4net" Version="10.0.8" />
-    <PackageVersion Include="Beginor.AppFx.Repository.Hibernate" Version="10.0.8" />
-    <PackageVersion Include="Beginor.AspNetCore.Authentication.Token" Version="10.0.0" />
-    <PackageVersion Include="Beginor.AspNetCore.Middlewares.CustomHeader" Version="10.0.0" />
-    <PackageVersion Include="Beginor.AspNetCore.Middlewares.GzipStatic" Version="10.0.0" />
-    <PackageVersion Include="Beginor.AspNetCore.Middlewares.SpaFailback" Version="10.0.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+    <PackageVersion Include="Beginor.AppFx.Api" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AppFx.Core" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AppFx.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AppFx.Logging.Log4net" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AppFx.Repository.Hibernate" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AspNetCore.Authentication.Token" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AspNetCore.Middlewares.CustomHeader" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AspNetCore.Middlewares.GzipStatic" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AspNetCore.Middlewares.SpaFailback" Version="11.0.0" />
   </ItemGroup>
 </Project>

@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 高层架构
 
-这个仓库是后台服务端代码库；前端在独立仓库 `net-core-app-client`。当前项目文件目标框架是 `net10.0`，解决方案文件是 `NetCoreApp.slnx`。
+这个仓库是后台服务端代码库；前端在独立仓库 `net-core-app-client`。当前项目文件目标框架是 `net11.0`，解决方案文件是 `NetCoreApp.slnx`。
 
 主要项目：
 
