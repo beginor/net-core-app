@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -7,7 +8,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using AutoMapper;
 using Beginor.AppFx.Api;
 using Beginor.AppFx.Core;
 using NHibernate.AspNetCore.Identity;
@@ -26,7 +26,6 @@ public class RolesController(
     RoleManager<AppRoleEntity> roleMgr,
     UserManager<AppUserEntity> userMgr,
     IIdentityRepository identityRepo,
-    IMapper mapper,
     IAppOrganizeUnitRepository orgUnitRepo
 ) : Controller {
 
@@ -44,16 +43,18 @@ public class RolesController(
     [HttpPost("")]
     [Authorize("app_roles.create")]
     public async Task<ActionResult<AppRoleModel>> Create(
-        [FromBody]AppRoleModel model
+        [FromBody]AppRoleModel model,
+        CancellationToken token = default
     ) {
         try {
             if (await roleMgr.RoleExistsAsync(model.Name!)) {
                 return BadRequest($"Role already {model.Name} exists!");
             }
-            var role = mapper.Map<AppRoleEntity>(model);
+            var role = new AppRoleEntity();
+            role.FromModel(model);
             var result = await roleMgr.CreateAsync(role);
             if (result.Succeeded) {
-                mapper.Map(role, model);
+                model = role.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -71,7 +72,7 @@ public class RolesController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_roles.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
             var role = await roleMgr.FindByIdAsync(id.ToString());
             if (role == null) {
@@ -95,7 +96,8 @@ public class RolesController(
     [HttpGet("")]
     [Authorize("app_roles.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppRoleModel>>> GetAll(
-        [FromQuery]AppRoleSearchModel model
+        [FromQuery]AppRoleSearchModel model,
+        CancellationToken token = default
     ) {
         try {
             var currUser = await userMgr.FindByNameAsync(User.Identity!.Name!);
@@ -106,15 +108,15 @@ public class RolesController(
             var unitCode = userUnit.Code;
             if (model.OrganizeUnitId.HasValue) {
                 var unitId = model.OrganizeUnitId.Value;
-                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnit.Id, unitId);
+                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnit.Id, unitId, token);
                 if (!canView) {
                     return BadRequest($"Can not view organize unit {unitId}");
                 }
-                var unit = await orgUnitRepo.GetEntityByIdAsync(unitId, User);
+                var unit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
                 unitCode = unit.Code;
             }
             model.OrganizeUnitCode = unitCode;
-            var data = await identityRepo.SearchAsync(model);
+            var data = await identityRepo.SearchAsync(model, token);
             var result = new PaginatedResponseModel<AppRoleModel> {
                 Skip = model.Skip,
                 Take = model.Take,
@@ -136,14 +138,15 @@ public class RolesController(
     [HttpGet("{id:long}")]
     [Authorize("app_roles.read_by_id")]
     public async Task<ActionResult<AppRoleModel>> GetById(
-        long id
+        long id,
+        CancellationToken token = default
     ) {
         try {
             var role = await roleMgr.FindByIdAsync(id.ToString());
             if (role == null) {
                 return NotFound();
             }
-            var model = mapper.Map<AppRoleModel>(role);
+            var model = role.ToModel();
             return model;
         }
         catch (Exception ex) {
@@ -161,17 +164,18 @@ public class RolesController(
     [Authorize("app_roles.update")]
     public async Task<ActionResult<AppRoleModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppRoleModel model
+        [FromBody]AppRoleModel model,
+        CancellationToken token = default
     ) {
         try {
             var role = await roleMgr.FindByIdAsync(id.ToString());
             if (role == null) {
                 return NotFound();
             }
-            mapper.Map(model, role);
+            role.FromModel(model);
             var result = await roleMgr.UpdateAsync(role);
             if (result.Succeeded) {
-                mapper.Map(role, model);
+                model = role.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -189,7 +193,8 @@ public class RolesController(
     [HttpGet("{id:long}/users")]
     [Authorize("app_roles.read_users_in_role")]
     public async Task<ActionResult<IList<AppUserModel>>> GetUsersInRole(
-        long id
+        long id,
+        CancellationToken token = default
     ) {
         try {
             var role = await roleMgr.FindByIdAsync(id.ToString());
@@ -197,8 +202,8 @@ public class RolesController(
                 return NotFound();
             }
             var users = await userMgr.GetUsersInRoleAsync(role.Name!);
-            var models = mapper.Map<IList<AppUserModel>>(users);
-            return models.ToList();
+            var models = users.Select(u => u.ToModel()).ToList();
+            return models;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get users in role {id}");
@@ -213,7 +218,8 @@ public class RolesController(
     [HttpGet("{id:long}/privileges")]
     [Authorize("app_roles.read_role_privileges")]
     public async Task<ActionResult<IList<string>>> GetPrivilegesInRole(
-        long id
+        long id,
+        CancellationToken token = default
     ) {
         try {
             var role = await roleMgr.FindByIdAsync(id.ToString());
@@ -240,7 +246,8 @@ public class RolesController(
     [Authorize("app_roles.add_privilege_to_role")]
     public async Task<ActionResult> AddPrivilegeToRole(
         long id,
-        string privilege
+        string privilege,
+        CancellationToken token = default
     ) {
         try {
             var role = await roleMgr.FindByIdAsync(id.ToString());
@@ -268,7 +275,8 @@ public class RolesController(
     [ProducesResponseType(204)]
     public async Task<ActionResult> RemovePrivilegeFromRole(
         long id,
-        string privilege
+        string privilege,
+        CancellationToken token = default
     ) {
         try {
             var role = await roleMgr.FindByIdAsync(id.ToString());

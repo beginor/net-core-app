@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -28,10 +29,11 @@ public class AppOrganizeUnitController(
     [HttpGet("")]
     [Authorize("app_organize_units.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppOrganizeUnitModel>>> Search(
-        [FromQuery]AppOrganizeUnitSearchModel model
+        [FromQuery]AppOrganizeUnitSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model, User);
+            var result = await repository.SearchAsync(model, User, token);
             return result;
         }
         catch (InvalidOperationException ex) {
@@ -51,10 +53,11 @@ public class AppOrganizeUnitController(
     [HttpPost("")]
     [Authorize("app_organize_units.create")]
     public async Task<ActionResult<AppOrganizeUnitModel>> Create(
-        [FromBody]AppOrganizeUnitModel model
+        [FromBody]AppOrganizeUnitModel model,
+        CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model, User);
+            await repository.SaveAsync(model, User, token);
             return model;
         }
         catch (InvalidOperationException ex) {
@@ -74,9 +77,9 @@ public class AppOrganizeUnitController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_organize_units.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await repository.DeleteAsync(id, User);
+            await repository.DeleteAsync(id, User, token);
             return NoContent();
         }
         catch (InvalidOperationException ex) {
@@ -95,9 +98,9 @@ public class AppOrganizeUnitController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_organize_units.read_by_id")]
-    public async Task<ActionResult<AppOrganizeUnitModel>> GetById(long id) {
+    public async Task<ActionResult<AppOrganizeUnitModel>> GetById(long id, CancellationToken token = default) {
         try {
-            var result = await repository.GetByIdAsync(id, User);
+            var result = await repository.GetByIdAsync(id, User, token);
             return result;
         }
         catch (InvalidOperationException ex) {
@@ -118,10 +121,11 @@ public class AppOrganizeUnitController(
     [Authorize("app_organize_units.update")]
     public async Task<ActionResult<AppOrganizeUnitModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppOrganizeUnitModel model
+        [FromBody]AppOrganizeUnitModel model,
+        CancellationToken token = default
     ) {
         try {
-            await repository.UpdateAsync(id, model, User);
+            await repository.UpdateAsync(id, model, User, token);
             return model;
         }
         catch (InvalidOperationException ex) {

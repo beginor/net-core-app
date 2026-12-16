@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -32,7 +33,8 @@ public class AppJsonDataController(
     [HttpGet("")]
     [Authorize("app_json_data.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppJsonDataModel>>> Search(
-        [FromQuery]AppJsonDataSearchModel model
+        [FromQuery]AppJsonDataSearchModel model,
+        CancellationToken token = default
     ) {
         var businessId = model.BusinessId;
         var name = model.Name;
@@ -41,7 +43,7 @@ public class AppJsonDataController(
             return BadRequest();
         }
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -56,11 +58,12 @@ public class AppJsonDataController(
     [HttpPost("")]
     [Authorize("app_json_data.create")]
     public async Task<ActionResult<AppJsonDataModel>> Create(
-        [FromBody]AppJsonDataModel model
+        [FromBody]AppJsonDataModel model,
+        CancellationToken token = default
     ) {
         try {
             model.UpdatedAt = DateTime.Now;
-            await repository.SaveAsync(model);
+            await repository.SaveAsync(model, token);
             return model;
         }
         catch (Exception ex) {
@@ -75,9 +78,9 @@ public class AppJsonDataController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_json_data.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await repository.DeleteAsync(id);
+            await repository.DeleteAsync(id, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -94,9 +97,9 @@ public class AppJsonDataController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_json_data.read_by_id")]
-    public async Task<ActionResult> GetById(long id) {
+    public async Task<ActionResult> GetById(long id, CancellationToken token = default) {
         try {
-            var model = await repository.GetByIdAsync(id);
+            var model = await repository.GetByIdAsync(id, token);
             if (model == null || model.Value.ValueKind == JsonValueKind.Undefined) {
                 return NotFound();
             }
@@ -118,15 +121,16 @@ public class AppJsonDataController(
     [Authorize("app_json_data.update")]
     public async Task<ActionResult> Update(
         [FromRoute]long id,
-        [FromBody]AppJsonDataModel model
+        [FromBody]AppJsonDataModel model,
+        CancellationToken token = default
     ) {
         try {
-            var exists = await repository.ExistAsync(id);
+            var exists = await repository.ExistAsync(id, token);
             if (!exists) {
                 return NotFound();
             }
             model.UpdatedAt = DateTime.Now;
-            await repository.UpdateAsync(id, model);
+            await repository.UpdateAsync(id, model, token);
             return Ok();
         }
         catch (Exception ex) {

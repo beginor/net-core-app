@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +21,8 @@ partial class AppStorageController {
     public async Task<ActionResult<AppStorageBrowseModel>> GetFolderContent(
         string alias,
         string path = "/",
-        string filter = "*.*"
+        string filter = "*.*",
+        CancellationToken token = default
     ) {
         try {
             var model = await repository.GetFolderContentAsync(
@@ -28,7 +30,8 @@ partial class AppStorageController {
                     Alias = alias,
                     Path = path.TrimStartDirectorySeparatorChar(),
                     Filter = filter
-                }
+                },
+                token
             );
             if (model == null) {
                 return NotFound();
@@ -45,14 +48,17 @@ partial class AppStorageController {
     [Authorize("app_storages.read_file_content")]
     public async Task<ActionResult> GetFileContent(
         string alias,
-        string path
+        string path,
+        CancellationToken token = default
     ) {
         if (path.IsNullOrEmpty()) {
             return BadRequest("path is null!");
         }
         try {
             var stream = await repository.GetFileContentAsync(
-                alias, path.TrimStartDirectorySeparatorChar()
+                alias,
+                path.TrimStartDirectorySeparatorChar(),
+                token
             );
             if (stream == null) {
                 return NotFound();

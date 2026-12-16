@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -37,7 +38,7 @@ public class AppAttachmentController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_attachments.create")]
-    public async Task<ActionResult<AttachmentUploadResultModel>> Create(AttachmentUploadModel model) {
+    public async Task<ActionResult<AttachmentUploadResultModel>> Create(AttachmentUploadModel model, CancellationToken token = default) {
         var result = new AttachmentUploadResultModel {
             FileName = model.FileName,
             Length = model.Length
@@ -73,7 +74,7 @@ public class AppAttachmentController(
                     CreatorId = userId,
                     BusinessId = model.BusinessId,
                 };
-                await repository.SaveAsync(attachmentModel, fileInfo, User);
+                await repository.SaveAsync(attachmentModel, fileInfo, User, thumbnail: null, token: token);
             }
             result.UploadedSize = fileInfo.Length;
             return Ok(result);
@@ -90,9 +91,9 @@ public class AppAttachmentController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_attachments.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await repository.DeleteAsync(id);
+            await repository.DeleteAsync(id, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -107,10 +108,11 @@ public class AppAttachmentController(
     [HttpGet("")]
     [Authorize("app_attachments.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppAttachmentModel>>> GetAll(
-        [FromQuery]AppAttachmentSearchModel model
+        [FromQuery]AppAttachmentSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -127,9 +129,9 @@ public class AppAttachmentController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     // [Authorize("app_attachments.read_by_id")]
-    public async Task<ActionResult> GetById(long id, [FromQuery]string? action) {
+    public async Task<ActionResult> GetById(long id, [FromQuery]string? action, CancellationToken token = default) {
         try {
-            var model = await repository.GetByIdAsync(id);
+            var model = await repository.GetByIdAsync(id, token);
             if (model == null) {
                 return NotFound();
             }
@@ -161,13 +163,13 @@ public class AppAttachmentController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}/thumbnail")]
     // [Authorize("app_attachments.read_by_id")]
-    public async Task<ActionResult> GetThumbnailById(long id) {
+    public async Task<ActionResult> GetThumbnailById(long id, CancellationToken token = default) {
         try {
-            var entity = await repository.GetByIdAsync(id);
+            var entity = await repository.GetByIdAsync(id, token);
             if (entity == null) {
                 return NotFound();
             }
-            var content = await repository.GetThumbnailAsync(id);
+            var content = await repository.GetThumbnailAsync(id, token);
             if (content.Length == 0) {
                 return NotFound();
             }

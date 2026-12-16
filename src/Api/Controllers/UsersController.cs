@@ -1,8 +1,8 @@
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +25,6 @@ public class UsersController(
     ILogger<UsersController> logger,
     UserManager<AppUserEntity> userMgr,
     RoleManager<AppRoleEntity> roleMgr,
-    IMapper mapper,
     IAppOrganizeUnitRepository orgUnitRepo
 ) : Controller {
 
@@ -43,7 +42,8 @@ public class UsersController(
     [HttpPost("")]
     [Authorize("app_users.create")]
     public async Task<ActionResult<AppUserModel>> Create(
-        [FromBody]AppUserModel model
+        [FromBody]AppUserModel model,
+        CancellationToken token = default
     ) {
         try {
             var user = await userMgr.FindByNameAsync(model.UserName!);
@@ -55,7 +55,7 @@ public class UsersController(
                 return BadRequest($"User with {model.Email} exists!");
             }
             user = new AppUserEntity();
-            mapper.Map(model, user);
+            user.FromModel(model);
             var result = await userMgr.CreateAsync(user);
             // add default roles to new created user;
             var defaultRoles = await roleMgr.Roles
@@ -64,7 +64,7 @@ public class UsersController(
                 .ToListAsync();
             await userMgr.AddToRolesAsync(user, defaultRoles);
             if (result.Succeeded) {
-                mapper.Map(user, model);
+                model = user.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -82,7 +82,7 @@ public class UsersController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_users.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
             if (user == null) {
@@ -106,7 +106,8 @@ public class UsersController(
     [HttpGet("")]
     [Authorize("app_users.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppUserModel>>> GetAll(
-        [FromQuery]UserSearchRequestModel model
+        [FromQuery]UserSearchRequestModel model,
+        CancellationToken token = default
     ) {
         try {
             IQueryable<AppUserEntity> query;
@@ -128,11 +129,11 @@ public class UsersController(
             var unitCode = userUnit.Code;
             if (model.OrganizeUnitId.HasValue) {
                 var unitId = model.OrganizeUnitId.Value;
-                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnit.Id, unitId);
+                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnit.Id, unitId, token);
                 if (!canView) {
                     return BadRequest($"Can not view organize unit {unitId}");
                 }
-                var unit = await orgUnitRepo.GetEntityByIdAsync(unitId, User);
+                var unit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
                 unitCode = unit.Code;
             }
             query = query.Where(u => u.OrganizeUnit.Code.StartsWith(unitCode));
@@ -156,7 +157,7 @@ public class UsersController(
             }
 
             var data = query.Skip(model.Skip).Take(model.Take).ToList();
-            var models = data.Select(u => mapper.Map<AppUserModel>(u)).ToList();
+            var models = data.Select(u => u.ToModel()).ToList();
             var result = new PaginatedResponseModel<AppUserModel> {
                 Skip = model.Skip,
                 Take = model.Take,
@@ -177,13 +178,13 @@ public class UsersController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_users.read_by_id")]
-    public async Task<ActionResult<AppUserModel>> GetById(long id) {
+    public async Task<ActionResult<AppUserModel>> GetById(long id, CancellationToken token = default) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
             if (user == null) {
                 return NotFound();
             }
-            var model = mapper.Map<AppUserModel>(user);
+            var model = user.ToModel();
             return model;
         }
         catch (Exception ex) {
@@ -201,7 +202,8 @@ public class UsersController(
     [Authorize("app_users.update")]
     public async Task<ActionResult<AppUserModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppUserModel model
+        [FromBody]AppUserModel model,
+        CancellationToken token = default
     ) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
@@ -210,12 +212,12 @@ public class UsersController(
             }
             if (model.OrganizeUnit != null && user.OrganizeUnit != null && model.OrganizeUnit.Id != user.OrganizeUnit.Id.ToString()) {
                 var unitId = long.Parse(model.OrganizeUnit.Id!);
-                user.OrganizeUnit = await orgUnitRepo.GetEntityByIdAsync(unitId, User);
+                user.OrganizeUnit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
             }
-            mapper.Map(model, user);
+            user.FromModel(model);
             var result = await userMgr.UpdateAsync(user);
             if (result.Succeeded) {
-                mapper.Map(user, model);
+                model = user.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -240,7 +242,8 @@ public class UsersController(
     [Authorize("app_users.reset_pass")]
     public async Task<ActionResult> ResetPassword(
         [FromRoute]long id,
-        [FromBody]ResetPasswordModel model
+        [FromBody]ResetPasswordModel model,
+        CancellationToken token = default
     ) {
         try {
             model.Password = SafeUrlEncoder.Decode(model.Password);
@@ -249,10 +252,10 @@ public class UsersController(
             if (user == null) {
                 return NotFound();
             }
-            var token = await userMgr.GeneratePasswordResetTokenAsync(user);
+            var resetToken = await userMgr.GeneratePasswordResetTokenAsync(user);
             var result = await userMgr.ResetPasswordAsync(
                 user,
-                token,
+                resetToken,
                 model.Password
             );
             if (result.Succeeded) {
@@ -279,7 +282,8 @@ public class UsersController(
     [Authorize("app_users.lock")]
     public async Task<ActionResult> LockUser(
         long id,
-        DateTime lockEndTime
+        DateTime lockEndTime,
+        CancellationToken token = default
     ) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
@@ -311,7 +315,7 @@ public class UsersController(
     /// <response code="500">服务器内部错误。</response>
     [HttpPut("{id:long}/unlock")]
     [Authorize("app_users.unlock")]
-    public async Task<ActionResult> Unlock(long id) {
+    public async Task<ActionResult> Unlock(long id, CancellationToken token = default) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
             if (user == null) {
@@ -341,7 +345,8 @@ public class UsersController(
     [HttpGet("{id:long}/roles")]
     [Authorize("app_users.read_user_roles")]
     public async Task<ActionResult<IList<AppRoleModel>>> GetUserRoles(
-        long id
+        long id,
+        CancellationToken token = default
     ) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
@@ -352,8 +357,8 @@ public class UsersController(
             var roles = await roleMgr.Roles
                 .Where(r => roleNames.Contains(r.Name!))
                 .ToListAsync();
-            var model = mapper.Map<IList<AppRoleModel>>(roles);
-            return model.ToList();
+            var models = roles.Select(r => r.ToModel()).ToList();
+            return models;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get roles for user {id} .");
@@ -373,7 +378,8 @@ public class UsersController(
     [Authorize("app_users.add_role_to_user")]
     public async Task<ActionResult> AddUserToRole(
         [FromRoute]long id,
-        [FromRoute]string roleNames
+        [FromRoute]string roleNames,
+        CancellationToken token = default
     ) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
@@ -412,7 +418,8 @@ public class UsersController(
     [Authorize("app_users.remove_role_from_user")]
     public async Task<ActionResult> RemoveUserFromRole(
         long id,
-        string roleNames
+        string roleNames,
+        CancellationToken token = default
     ) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());

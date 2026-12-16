@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -33,10 +34,11 @@ public partial class AppStorageController(
     [HttpGet("")]
     [Authorize("app_storages.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppStorageModel>>> Search(
-        [FromQuery]AppStorageSearchModel model
+        [FromQuery]AppStorageSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -51,10 +53,11 @@ public partial class AppStorageController(
     [HttpPost("")]
     [Authorize("app_storages.create")]
     public async Task<ActionResult<AppStorageModel>> Create(
-        [FromBody]AppStorageModel model
+        [FromBody]AppStorageModel model,
+        CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model);
+            await repository.SaveAsync(model, token);
             return model;
         }
         catch (Exception ex) {
@@ -69,9 +72,9 @@ public partial class AppStorageController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_storages.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await repository.DeleteAsync(id);
+            await repository.DeleteAsync(id, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -88,9 +91,9 @@ public partial class AppStorageController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_storages.read_by_id")]
-    public async Task<ActionResult<AppStorageModel>> GetById(long id) {
+    public async Task<ActionResult<AppStorageModel>> GetById(long id, CancellationToken token = default) {
         try {
-            var result = await repository.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
@@ -112,14 +115,15 @@ public partial class AppStorageController(
     [Authorize("app_storages.update")]
     public async Task<ActionResult<AppStorageModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppStorageModel model
+        [FromBody]AppStorageModel model,
+        CancellationToken token = default
     ) {
         try {
-            var exists = await repository.ExistAsync(id);
+            var exists = await repository.ExistAsync(id, token);
             if (!exists) {
                 return NotFound();
             }
-            await repository.UpdateAsync(id, model);
+            await repository.UpdateAsync(id, model, token);
             return model;
         }
         catch (Exception ex) {

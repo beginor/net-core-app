@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,10 +31,11 @@ public class AppLogController(
     [HttpGet("")]
     [Authorize("app_logs.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppLogModel>>> Search(
-        [FromQuery]AppLogSearchModel model
+        [FromQuery]AppLogSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -50,9 +52,9 @@ public class AppLogController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_logs.read_by_id")]
-    public async Task<ActionResult<AppLogModel>> GetById(long id) {
+    public async Task<ActionResult<AppLogModel>> GetById(long id, CancellationToken token = default) {
         try {
-            var result = await repository.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }

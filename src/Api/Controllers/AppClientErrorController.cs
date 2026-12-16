@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,13 +32,14 @@ public class AppClientErrorController(
     [HttpPost("")]
     [Authorize("app_client_errors.create")]
     public async Task<ActionResult<AppClientErrorModel>> Create(
-        [FromBody]AppClientErrorModel model
+        [FromBody]AppClientErrorModel model,
+        CancellationToken token = default
     ) {
         try {
             if (model.OccuredAt.Kind == DateTimeKind.Utc) {
                 model.OccuredAt = model.OccuredAt.ToLocalTime();
             }
-            await repository.SaveAsync(model);
+            await repository.SaveAsync(model, token);
             return model;
         }
         catch (Exception ex) {
@@ -52,9 +54,9 @@ public class AppClientErrorController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_client_errors.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await repository.DeleteAsync(id);
+            await repository.DeleteAsync(id, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -69,10 +71,11 @@ public class AppClientErrorController(
     [HttpGet("")]
     [Authorize("app_client_errors.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppClientErrorModel>>> GetAll(
-        [FromQuery]AppClientErrorSearchModel model
+        [FromQuery]AppClientErrorSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -89,9 +92,9 @@ public class AppClientErrorController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_client_errors.read_by_id")]
-    public async Task<ActionResult<AppClientErrorModel>> GetById(long id) {
+    public async Task<ActionResult<AppClientErrorModel>> GetById(long id, CancellationToken token = default) {
         try {
-            var result = await repository.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
@@ -113,14 +116,15 @@ public class AppClientErrorController(
     [Authorize("app_client_errors.update")]
     public async Task<ActionResult<AppClientErrorModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppClientErrorModel model
+        [FromBody]AppClientErrorModel model,
+        CancellationToken token = default
     ) {
         try {
-            var exists = await repository.ExistAsync(id);
+            var exists = await repository.ExistAsync(id, token);
             if (!exists) {
                 return NotFound();
             }
-            await repository.UpdateAsync(id, model);
+            await repository.UpdateAsync(id, model, token);
             return model;
         }
         catch (Exception ex) {

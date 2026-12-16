@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
@@ -52,7 +53,7 @@ public partial class AccountController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("")]
     [ResponseCache(NoStore = true, Duration = 0)]
-    public async Task<ActionResult<AccountInfoModel>> GetInfo() {
+    public async Task<ActionResult<AccountInfoModel>> GetInfo(CancellationToken token = default) {
         try {
             var userId = string.Empty;
             if (Request.Query.TryGetValue(Consts.TmpToken, out var value)) {
@@ -86,7 +87,7 @@ public partial class AccountController(
     [HttpGet("token")]
     [Authorize("account.get_info_by_token")]
     [ResponseCache(NoStore = true, Duration = 0)]
-    public async Task<ActionResult<AccountInfoModel>> GetInfoByToken() {
+    public async Task<ActionResult<AccountInfoModel>> GetInfoByToken(CancellationToken token = default) {
         var identity = User.Identity as ClaimsIdentity;
         if (identity == null) {
             var anonymousIdentity = await CreateAnonymousIdentity();
@@ -111,7 +112,8 @@ public partial class AccountController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     public async Task<ActionResult> SignIn(
-        [FromBody]AccountLoginModel model
+        [FromBody]AccountLoginModel model,
+        CancellationToken token = default
     ) {
         try {
             model.UserName = SafeUrlEncoder.Decode(model.UserName);

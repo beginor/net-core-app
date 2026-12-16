@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,11 +32,12 @@ public class AppNavItemController(
     [HttpPost("")]
     [Authorize("app_nav_items.create")]
     public async Task<ActionResult<AppNavItemModel>> Create(
-        [FromBody]AppNavItemModel model
+        [FromBody]AppNavItemModel model,
+        CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model, User.Identity!.Name!);
-            return model;
+            var result = await repository.SaveAsync(model, User, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_nav_items.");
@@ -49,9 +51,12 @@ public class AppNavItemController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_nav_items.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(
+        long id,
+        CancellationToken token = default
+    ) {
         try {
-            await repository.DeleteAsync(id);
+            await repository.DeleteAsync(id, User, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -66,10 +71,11 @@ public class AppNavItemController(
     [HttpGet("")]
     [Authorize("app_nav_items.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppNavItemModel>>> GetAll(
-        [FromQuery]AppNavItemSearchModel model
+        [FromQuery]AppNavItemSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -86,9 +92,12 @@ public class AppNavItemController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_nav_items.read_by_id")]
-    public async Task<ActionResult<AppNavItemModel>> GetById(long id) {
+    public async Task<ActionResult<AppNavItemModel>> GetById(
+        long id,
+        CancellationToken token = default
+    ) {
         try {
-            var result = await repository.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
@@ -110,16 +119,17 @@ public class AppNavItemController(
     [Authorize("app_nav_items.update")]
     public async Task<ActionResult<AppNavItemModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppNavItemModel model
+        [FromBody]AppNavItemModel model,
+        CancellationToken token = default
     ) {
         try {
-            var exists = await repository.ExistAsync(id);
+            var exists = await repository.ExistAsync(id, token);
             if (!exists) {
                 return NotFound();
             }
             model.Id = id.ToString();
-            await repository.UpdateAsync(id, model, User.Identity!.Name!);
-            return model;
+            var result = await repository.UpdateAsync(id, model, User, token);
+            return result;
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_nav_items by {id} with {model.ToJson()} .");

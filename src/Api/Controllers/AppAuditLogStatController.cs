@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,11 +31,11 @@ public class AppAuditLogStatController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("traffic")]
     [Authorize("app_audit_logs.read_stat")]
-    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogTrafficStatModel>>> StatTraffic() {
+    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogTrafficStatModel>>> StatTraffic(CancellationToken token = default) {
         try {
             var endDate = DateTime.Now;
             var startDate = DateTime.Today.AddDays(-29);
-            var result = await repository.StatTrafficAsync(startDate, endDate);
+            var result = await repository.StatTrafficAsync(startDate, endDate, token);
             return result;
         }
         catch (Exception ex) {
@@ -48,11 +49,11 @@ public class AppAuditLogStatController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("status")]
     [Authorize("app_audit_logs.read_stat")]
-    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogStatusStatModel>>> StatStatus() {
+    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogStatusStatModel>>> StatStatus(CancellationToken token = default) {
         try {
             var endDate = DateTime.Now;
             var startDate = DateTime.Today.AddDays(-29);
-            var result = await repository.StatStatusAsync(startDate, endDate);
+            var result = await repository.StatStatusAsync(startDate, endDate, token);
             return result;
         }
         catch (Exception ex) {
@@ -66,11 +67,11 @@ public class AppAuditLogStatController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("duration")]
     [Authorize("app_audit_logs.read_stat")]
-    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogDurationStatModel>>> StatDuration() {
+    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogDurationStatModel>>> StatDuration(CancellationToken token = default) {
         try {
             var endDate = DateTime.Now;
             var startDate = DateTime.Today.AddDays(-29);
-            var result = await repository.StatDurationAsync(startDate, endDate);
+            var result = await repository.StatDurationAsync(startDate, endDate, token);
             return result;
         }
         catch (Exception ex) {
@@ -84,11 +85,11 @@ public class AppAuditLogStatController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("user")]
     [Authorize("app_audit_logs.read_stat")]
-    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogUserStatModel>>> StatUser() {
+    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogUserStatModel>>> StatUser(CancellationToken token = default) {
         try {
             var endDate = DateTime.Now;
             var startDate = DateTime.Today.AddDays(-29);
-            var result = await repository.StatUserAsync(startDate, endDate);
+            var result = await repository.StatUserAsync(startDate, endDate, token);
             return result;
         }
         catch (Exception ex) {
@@ -102,11 +103,11 @@ public class AppAuditLogStatController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("ip")]
     [Authorize("app_audit_logs.read_stat")]
-    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogIpStatModel>>> StatIp() {
+    public async Task<ActionResult<PaginatedResponseModel<AppAuditLogIpStatModel>>> StatIp(CancellationToken token = default) {
         try {
             var endDate = DateTime.Now;
             var startDate = DateTime.Today.AddDays(-29);
-            var result = await repository.StatIpAsync(startDate, endDate);
+            var result = await repository.StatIpAsync(startDate, endDate, token);
             return result;
         }
         catch (Exception ex) {

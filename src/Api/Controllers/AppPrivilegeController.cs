@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -33,10 +34,11 @@ public class AppPrivilegeController(
     [HttpPost("")]
     [Authorize("app_privileges.create")]
     public async Task<ActionResult<AppPrivilegeModel>> Create(
-        [FromBody]AppPrivilegeModel model
+        [FromBody]AppPrivilegeModel model,
+        CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model);
+            await repository.SaveAsync(model, token);
             return model;
         }
         catch (Exception ex) {
@@ -51,9 +53,9 @@ public class AppPrivilegeController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_privileges.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await repository.DeleteAsync(id);
+            await repository.DeleteAsync(id, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -68,10 +70,11 @@ public class AppPrivilegeController(
     [HttpGet("")]
     [Authorize("app_privileges.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppPrivilegeModel>>> GetAll(
-        [FromQuery]AppPrivilegeSearchModel model
+        [FromQuery]AppPrivilegeSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -88,9 +91,9 @@ public class AppPrivilegeController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_privileges.read_by_id")]
-    public async Task<ActionResult<AppPrivilegeModel>> GetById(long id) {
+    public async Task<ActionResult<AppPrivilegeModel>> GetById(long id, CancellationToken token = default) {
         try {
-            var result = await repository.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
@@ -112,15 +115,16 @@ public class AppPrivilegeController(
     [Authorize("app_privileges.update")]
     public async Task<ActionResult<AppPrivilegeModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppPrivilegeModel model
+        [FromBody]AppPrivilegeModel model,
+        CancellationToken token = default
     ) {
         try {
-            var exists = await repository.ExistAsync(id);
+            var exists = await repository.ExistAsync(id, token);
             if (!exists) {
                 return NotFound();
             }
             model.Id = id.ToString();
-            await repository.UpdateAsync(id, model);
+            await repository.UpdateAsync(id, model, token);
             return model;
         }
         catch (Exception ex) {
@@ -134,7 +138,7 @@ public class AppPrivilegeController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("sync-required")]
     [Authorize("app_privileges.sync_required")]
-    public async Task<ActionResult> SyncRequired() {
+    public async Task<ActionResult> SyncRequired(CancellationToken token = default) {
         try {
             var assembly = GetType().Assembly;
             var policies = assembly.ExportedTypes
@@ -142,7 +146,7 @@ public class AppPrivilegeController(
                 .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance))
                 .SelectMany(m => m.GetCustomAttributes<AuthorizeAttribute>(false))
                 .Select(attr => attr.Policy!);
-            await repository.SyncRequiredAsync(policies);
+            await repository.SyncRequiredAsync(policies, token);
             return Ok();
         }
         catch (Exception ex) {
@@ -156,9 +160,9 @@ public class AppPrivilegeController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("~/api/modules")]
     [Authorize("app_privileges.read_modules")]
-    public async Task<ActionResult<string[]>> GetModules() {
+    public async Task<ActionResult<string[]>> GetModules(CancellationToken token = default) {
         try {
-            var modules = await repository.GetModulesAsync();
+            var modules = await repository.GetModulesAsync(token);
             return modules.ToArray();
         }
         catch (Exception ex) {

@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,10 +32,11 @@ public class AppAuditLogController(
     [HttpPost("")]
     [Authorize("app_audit_logs.create")]
     public async Task<ActionResult<AppAuditLogModel>> Create(
-        [FromBody]AppAuditLogModel model
+        [FromBody]AppAuditLogModel model,
+        CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model);
+            await repository.SaveAsync(model, token);
             return model;
         }
         catch (Exception ex) {
@@ -49,10 +51,11 @@ public class AppAuditLogController(
     [HttpGet("")]
     [Authorize("app_audit_logs.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppAuditLogModel>>> GetAll(
-        [FromQuery]AppAuditLogSearchModel model
+        [FromQuery]AppAuditLogSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token);
             return result;
         }
         catch (Exception ex) {
@@ -69,9 +72,9 @@ public class AppAuditLogController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_audit_logs.read_by_id")]
-    public async Task<ActionResult<AppAuditLogModel>> GetById(long id) {
+    public async Task<ActionResult<AppAuditLogModel>> GetById(long id, CancellationToken token = default) {
         try {
-            var result = await repository.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }

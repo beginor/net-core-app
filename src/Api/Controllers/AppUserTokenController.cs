@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,10 +32,11 @@ public class AppUserTokenController(
     [HttpGet("")]
     [Authorize("app_user_tokens.read")]
     public async Task<ActionResult<PaginatedResponseModel<AppUserTokenModel>>> Search(
-        [FromQuery]AppUserTokenSearchModel model
+        [FromQuery]AppUserTokenSearchModel model,
+        CancellationToken token = default
     ) {
         try {
-            var result = await repository.SearchAsync(model);
+            var result = await repository.SearchAsync(model, token: token);
             return result;
         }
         catch (Exception ex) {
@@ -49,10 +51,11 @@ public class AppUserTokenController(
     [HttpPost("")]
     [Authorize("app_user_tokens.create")]
     public async Task<ActionResult<AppUserTokenModel>> Create(
-        [FromBody]AppUserTokenModel model
+        [FromBody]AppUserTokenModel model,
+        CancellationToken token = default
     ) {
         try {
-            await repository.SaveAsync(model);
+            await repository.SaveAsync(model, token);
             return model;
         }
         catch (Exception ex) {
@@ -67,9 +70,9 @@ public class AppUserTokenController(
     [HttpDelete("{id:long}")]
     [ProducesResponseType(204)]
     [Authorize("app_user_tokens.delete")]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await repository.DeleteAsync(id);
+            await repository.DeleteAsync(id, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -86,9 +89,9 @@ public class AppUserTokenController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_user_tokens.read_by_id")]
-    public async Task<ActionResult<AppUserTokenModel>> GetById(long id) {
+    public async Task<ActionResult<AppUserTokenModel>> GetById(long id, CancellationToken token = default) {
         try {
-            var result = await repository.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
@@ -110,14 +113,15 @@ public class AppUserTokenController(
     [Authorize("app_user_tokens.update")]
     public async Task<ActionResult<AppUserTokenModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppUserTokenModel model
+        [FromBody]AppUserTokenModel model,
+        CancellationToken token = default
     ) {
         try {
-            var exists = await repository.ExistAsync(id);
+            var exists = await repository.ExistAsync(id, token);
             if (!exists) {
                 return NotFound();
             }
-            await repository.UpdateAsync(id, model);
+            await repository.UpdateAsync(id, model, token);
             return model;
         }
         catch (Exception ex) {

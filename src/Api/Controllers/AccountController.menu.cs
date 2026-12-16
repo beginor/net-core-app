@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -13,7 +14,7 @@ partial class AccountController {
 
     [HttpGet("menu")]
     [ResponseCache(NoStore = true, Duration = 0)]
-    public async Task<MenuNodeModel> GetMenuAsync() {
+    public async Task<MenuNodeModel> GetMenuAsync(CancellationToken token = default) {
         try {
             List<string> roles;
             if (!User.Identity!.IsAuthenticated || User.HasClaim(ClaimTypes.NameIdentifier, string.Empty)) {
@@ -27,7 +28,7 @@ partial class AccountController {
                     .Select(claim => claim.Value)
                     .ToList();
             }
-            var menuModel = await navRepo.GetMenuAsync(roles.ToArray());
+            var menuModel = await navRepo.GetMenuAsync(roles.ToArray(), token);
             return menuModel;
         }
         catch (Exception ex) {

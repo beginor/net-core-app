@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,7 @@ partial class AccountController {
     /// <summary>获取当前用户信息</summary>
     [HttpGet("user")] // GET /api/account/user
     [Authorize]
-    public async Task<ActionResult<AppUserModel>> GetUser() {
+    public async Task<ActionResult<AppUserModel>> GetUser(CancellationToken token = default) {
         var userIdStr = User.GetUserId();
         if (userIdStr.IsNullOrEmpty()) {
             return Forbid();
@@ -29,7 +30,7 @@ partial class AccountController {
     /// <summary>更新当前用户信息</summary>
     [HttpPut("user")] // PUT /api/account/user;
     [Authorize]
-    public async Task<ActionResult<AppUserModel>> UpdateUser([FromBody]AppUserModel model) {
+    public async Task<ActionResult<AppUserModel>> UpdateUser([FromBody]AppUserModel model, CancellationToken token = default) {
         var userIdStr = User.GetUserId();
         if (userIdStr.IsNullOrEmpty()) {
             return Forbid();
@@ -43,7 +44,7 @@ partial class AccountController {
     /// <summary>修改当前账户密码</summary>
     [HttpPut("password")] // PUT /api/account/password
     [Authorize]
-    public async Task<ActionResult> ChangePassword([FromBody]ChangePasswordModel model) {
+    public async Task<ActionResult> ChangePassword([FromBody]ChangePasswordModel model, CancellationToken token = default) {
         var userId = User.GetUserId();
         var user = await userMgr.FindByIdAsync(userId!);
         if (user == null) {

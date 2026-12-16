@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,11 +20,12 @@ partial class AccountController {
     [HttpGet("tokens")]
     [Authorize()]
     public async Task<ActionResult<PaginatedResponseModel<AppUserTokenModel>>> Search(
-        [FromQuery]AppUserTokenSearchModel model
+        [FromQuery]AppUserTokenSearchModel model,
+        CancellationToken token = default
     ) {
         try {
             var userId = this.GetUserId();
-            var models = await userTokenRepo.SearchAsync(model, userId!);
+            var models = await userTokenRepo.SearchAsync(model, userId!, token);
             return models;
         }
         catch (Exception ex) {
@@ -35,9 +37,9 @@ partial class AccountController {
     /// <summary>获取指定的用户凭证</summary>
     [HttpGet("tokens/{id:long}")]
     [Authorize]
-    public async Task<ActionResult<AppUserTokenModel>> GetById([FromRoute]long id) {
+    public async Task<ActionResult<AppUserTokenModel>> GetById([FromRoute]long id, CancellationToken token = default) {
         try {
-            var model = await userTokenRepo.GetTokenForUserAsync(id, this.GetUserId()!);
+            var model = await userTokenRepo.GetTokenForUserAsync(id, this.GetUserId()!, token);
             if (model == null) {
                 return NotFound();
             }
@@ -53,14 +55,15 @@ partial class AccountController {
     [HttpPost("tokens")]
     [Authorize]
     public async Task<ActionResult<AppUserTokenModel>> Save(
-        [FromBody]AppUserTokenModel model
+        [FromBody]AppUserTokenModel model,
+        CancellationToken token = default
     ) {
         try {
             var user = await userMgr.FindByIdAsync(this.GetUserId()!);
             if (user == null) {
                 return BadRequest("Invalid user !");
             }
-            await userTokenRepo.SaveTokenForUserAsync(model, user);
+            await userTokenRepo.SaveTokenForUserAsync(model, user, token);
             return model;
         }
         catch (Exception ex) {
@@ -74,11 +77,12 @@ partial class AccountController {
     [Authorize]
     public async Task<ActionResult<AppUserTokenModel>> Update(
         [FromRoute]long id,
-        [FromBody]AppUserTokenModel model
+        [FromBody]AppUserTokenModel model,
+        CancellationToken token = default
     ) {
         try {
             var userId = this.GetUserId();
-            var exists = await userTokenRepo.ExistsAsync(id, userId!);
+            var exists = await userTokenRepo.ExistsAsync(id, userId!, token);
             if (!exists) {
                 return NotFound();
             }
@@ -86,7 +90,7 @@ partial class AccountController {
             if (user == null) {
                 return BadRequest("Invalid user !");
             }
-            await userTokenRepo.UpdateTokenForUserAsync(id, model, user);
+            await userTokenRepo.UpdateTokenForUserAsync(id, model, user, token);
             return model;
         }
         catch (Exception ex) {
@@ -99,9 +103,9 @@ partial class AccountController {
     [HttpDelete("tokens/{id:long}")]
     [ProducesResponseType(204)]
     [Authorize]
-    public async Task<ActionResult> Delete(long id) {
+    public async Task<ActionResult> Delete(long id, CancellationToken token = default) {
         try {
-            await userTokenRepo.DeleteTokenForUserAsync(id, this.GetUserId()!);
+            await userTokenRepo.DeleteTokenForUserAsync(id, this.GetUserId()!, token);
             return NoContent();
         }
         catch (Exception ex) {
@@ -120,7 +124,7 @@ partial class AccountController {
     /// <summary>获取用户的角色和权限</summary>
     [HttpGet("roles-and-privileges")]
     [Authorize]
-    public async Task<ActionResult> GetRolesAndPrivileges() {
+    public async Task<ActionResult> GetRolesAndPrivileges(CancellationToken token = default) {
         var userId = User.GetUserId();
         var user = await userMgr.FindByIdAsync(userId!);
         if (user == null) {
@@ -146,7 +150,7 @@ partial class AccountController {
                 }
             );
         }
-        var userPrivileges = await privilegeRepo.GetByNamesAsync(userPrivilegeNames);
+        var userPrivileges = await privilegeRepo.GetByNamesAsync(userPrivilegeNames, token);
         var result = new Dictionary<string, object> {
             ["roles"] = rolesWithPrivileges,
             ["privileges"] = userPrivileges

@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -21,7 +22,7 @@ public class CaptchaController(
     /// <response code="200">登录成功</response>
     /// <response code="500">服务器内部错误</response>
     [HttpGet("")]
-    public async Task<ActionResult> Captcha() {
+    public async Task<ActionResult> Captcha(CancellationToken token = default) {
         try {
             var result = await captcha.GenerateAsync();
             return File(result.Image, result.ContentType);
