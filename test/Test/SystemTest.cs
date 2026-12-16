@@ -23,8 +23,8 @@ public class SystemTest : BaseTest {
         var anonymousRoleName = "anonymous";
         await CreateAnonymousRoleAsync(anonymousRoleName, "匿名用户");
         var adminUserName = "admin";
-        var adminUserId = await CreateAdminUserAsync(adminUserName, "1qaz@WSX", adminRoleName);
-        await CreateSystemMenuAsync(adminUserName, adminRoleName, anonymousRoleName);
+        await CreateAdminUserAsync(adminUserName, "1qaz@WSX", adminRoleName);
+        await CreateSystemMenuAsync(adminRoleName, anonymousRoleName);
     }
 
     [Test]
@@ -186,9 +186,11 @@ public class SystemTest : BaseTest {
         return user.Id;
     }
 
-    private async Task CreateSystemMenuAsync(string userName, string adminRoleName, string anonymousRoleName) {
+    private async Task CreateSystemMenuAsync(string adminRoleName, string anonymousRoleName) {
         var repo = ServiceProvider.GetService<IAppNavItemRepository>();
-        if (await repo.CountAllAsync() > 0) {
+        var principal = CreateTestPrincipal();
+        var existing = await repo.SearchAsync(new AppNavItemSearchModel { Skip = 0, Take = 1 });
+        if (existing.Total > 0) {
             return;
         }
         // 根应用
@@ -199,7 +201,7 @@ public class SystemTest : BaseTest {
             Sequence = 0,
             Roles = new [] { adminRoleName, anonymousRoleName }
         };
-        await repo.SaveAsync(rootNavItem, userName);
+        rootNavItem = await repo.SaveAsync(rootNavItem, principal);
         Assert.That(rootNavItem.Id, Is.Not.Empty);
         // 首页
         var homeItem = new AppNavItemModel {
@@ -209,7 +211,7 @@ public class SystemTest : BaseTest {
             Sequence = 1,
             Roles = new [] { adminRoleName, anonymousRoleName }
         };
-        await repo.SaveAsync(homeItem, userName);
+        homeItem = await repo.SaveAsync(homeItem, principal);
         Assert.That(homeItem.Id, Is.Not.Empty);
         // 管理
         var adminItem = new AppNavItemModel {
@@ -219,7 +221,7 @@ public class SystemTest : BaseTest {
             Sequence = 2,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(adminItem, userName);
+        adminItem = await repo.SaveAsync(adminItem, principal);
         Assert.That(adminItem.Id, Is.Not.Empty);
         // 关于
         var aboutItem = new AppNavItemModel {
@@ -229,7 +231,7 @@ public class SystemTest : BaseTest {
             Sequence = 3,
             Roles = new [] { adminRoleName, anonymousRoleName }
         };
-        await repo.SaveAsync(aboutItem, userName);
+        aboutItem = await repo.SaveAsync(aboutItem, principal);
         Assert.That(aboutItem.Id, Is.Not.Empty);
         // 导航管理
         var menuManageItem = new AppNavItemModel {
@@ -240,7 +242,7 @@ public class SystemTest : BaseTest {
             Sequence = 1,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(menuManageItem, userName);
+        menuManageItem = await repo.SaveAsync(menuManageItem, principal);
         Assert.That(menuManageItem.Id, Is.Not.Empty);
         // 用户管理
         var userManageItem = new AppNavItemModel {
@@ -251,7 +253,7 @@ public class SystemTest : BaseTest {
             Sequence = 2,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(userManageItem, userName);
+        userManageItem = await repo.SaveAsync(userManageItem, principal);
         Assert.That(userManageItem.Id, Is.Not.Empty);
         // 角色管理
         var roleManageItem = new AppNavItemModel {
@@ -262,7 +264,7 @@ public class SystemTest : BaseTest {
             Sequence = 3,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(roleManageItem, userName);
+        roleManageItem = await repo.SaveAsync(roleManageItem, principal);
         Assert.That(roleManageItem.Id, Is.Not.Empty);
         // 权限管理
         var privilegesManageItem = new AppNavItemModel {
@@ -273,7 +275,7 @@ public class SystemTest : BaseTest {
             Sequence = 4,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(privilegesManageItem, userName);
+        privilegesManageItem = await repo.SaveAsync(privilegesManageItem, principal);
         Assert.That(privilegesManageItem.Id, Is.Not.Empty);
         // 存储管理
         var storageManageItem = new AppNavItemModel {
@@ -284,7 +286,7 @@ public class SystemTest : BaseTest {
             Sequence = 5,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(storageManageItem, userName);
+        storageManageItem = await repo.SaveAsync(storageManageItem, principal);
         Assert.That(storageManageItem.Id, Is.Not.Empty);
         // 审计日志
         var auditLogsItem = new AppNavItemModel {
@@ -295,7 +297,7 @@ public class SystemTest : BaseTest {
             Sequence = 6,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(auditLogsItem, userName);
+        auditLogsItem = await repo.SaveAsync(auditLogsItem, principal);
         Assert.That(auditLogsItem.Id, Is.Not.Empty);
         // 运行日志
         var logsItem = new AppNavItemModel {
@@ -306,7 +308,7 @@ public class SystemTest : BaseTest {
             Sequence = 7,
             Roles = new [] { adminRoleName }
         };
-        await repo.SaveAsync(logsItem, userName);
+        logsItem = await repo.SaveAsync(logsItem, principal);
         Assert.That(logsItem.Id, Is.Not.Empty);
     }
 }

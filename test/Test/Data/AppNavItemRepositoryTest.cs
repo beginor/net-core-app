@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Beginor.NetCoreApp.Data.Entities;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ public class AppNavItemRepositoryTest : BaseTest<IAppNavItemRepository> {
 
     [Test]
     public async Task _02_CanDoSoftDelete() {
+        var user = CreateTestPrincipal();
         var entity = new AppNavItemModel {
             Title = "Test Item",
             Tooltip = "Test Nav item",
@@ -26,10 +28,10 @@ public class AppNavItemRepositoryTest : BaseTest<IAppNavItemRepository> {
             ParentId = "0",
             Sequence = 0
         };
-        await Target.SaveAsync(entity);
-        Assert.That(entity.Id, Is.Not.Empty);
-        await Target.DeleteAsync(long.Parse(entity.Id));
-        entity = await Target.GetByIdAsync(long.Parse(entity.Id));
+        var saved = await Target.SaveAsync(entity, user);
+        Assert.That(saved.Id, Is.Not.Empty);
+        await Target.DeleteAsync(long.Parse(saved.Id), user);
+        entity = await Target.GetByIdAsync(long.Parse(saved.Id));
         Assert.That(entity, Is.Null);
     }
 
