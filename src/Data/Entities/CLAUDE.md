@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 概览
 
 本目录包含所有 NHibernate 实体类，使用 `NHibernate.Mapping.Attributes` 进行 ORM 映射。
-实体与 Model 的转换不使用 AutoMapper，而是通过每个实体的 partial 文件手写实现。
+实体与 Model 的转换通过每个实体的 partial 文件手写实现。
 
 ## 开发约定
 

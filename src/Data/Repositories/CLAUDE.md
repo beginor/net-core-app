@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 基类与依赖
 
-- 常规仓储继承 `Disposable`（`Beginor.AppFx.Core`），实现对应接口；构造参数以 `ISession session` 为主，按需附加（如 `IDistributedCache`、`CommonOption`、`IHostEnvironment`、`IFileProvider`）。不再使用 `HibernateRepository<,>` 基类和 AutoMapper。
+- 常规仓储继承 `Disposable`（`Beginor.AppFx.Core`），实现对应接口；构造参数以 `ISession session` 为主，按需附加（如 `IDistributedCache`、`CommonOption`、`IHostEnvironment`、`IFileProvider`）。
 - `IdentityRepository` 自行管理 Session，构造参数：`ISessionFactory factory`，实现时调用 `factory.OpenSession()`。
 - 复杂查询优先使用 Dapper + SQL（如递归 CTE），简单查询使用 NHibernate.Linq。
 
@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 常规仓储接口继承 `IDisposable`（`IIdentityRepository` 例外，不继承），不再继承 `IRepository<Model, long>`；基类曾提供的 CRUD（`SaveAsync`、`GetByIdAsync`、`UpdateAsync`、`DeleteAsync`、`ExistAsync` 等）在接口中按控制器实际用到的方法显式声明。
 - 接口方法签名以 Model 为入参/出参，不直接暴露 Entity，但特殊情况下可例外（如 `GetByBusinessIdAsync`、`GetEntityByIdAsync`）。
-- Entity 与 Model 的转换使用实体 partial 文件上的 `entity.ToModel()`（实例方法）与 `XxxEntity.FromModel(entity, model)`（静态方法）（见 `../Entities/CLAUDE.md`），不再使用 AutoMapper。
+- Entity 与 Model 的转换使用实体 partial 文件上的 `entity.ToModel()`（实例方法）与 `XxxEntity.FromModel(entity, model)`（静态方法）（见 `../Entities/CLAUDE.md`）。
 - `SaveAsync` / `UpdateAsync` 返回映射后的 Model（`Task<Model>`），控制器用返回值作为响应，不再依赖 model 原地回填（`AppUserTokenRepository` 的 `SaveTokenForUserAsync` / `UpdateTokenForUserAsync` 仍回填 `Id`、`UpdatedAt`）。
 - 新增方法时遵循以下模式：
   - 按 id 读取用 `session.GetAsync`（返回 null 表示不存在），`session.LoadAsync` 返回代理，仅用于确定存在的实体（如 `UpdateAsync` 前已做存在性检查）。
