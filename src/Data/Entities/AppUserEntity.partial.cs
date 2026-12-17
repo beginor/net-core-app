@@ -51,7 +51,8 @@ partial class AppUserEntity {
         Gender = model.Gender;
         StreetAddress = model.StreetAddress;
         DisplayName = model.Surname + model.GivenName;
-        if (model.OrganizeUnit != null) {
+        // Only replace OrganizeUnit when it actually changes, so a managed entity from the session is kept;
+        if (model.OrganizeUnit != null && (OrganizeUnit == null || OrganizeUnit.Id.ToString() != model.OrganizeUnit.Id)) {
             OrganizeUnit = AppOrganizeUnitEntity.FromIdName(model.OrganizeUnit);
         }
     }

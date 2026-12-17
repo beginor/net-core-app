@@ -96,7 +96,7 @@ public partial class AccountController(
             return anonymousInfo;
         }
         // the token identity carries the owner user name in ClaimTypes.Name;
-        var userEntity = await userMgr.FindByNameAsync(identity.Name);
+        var userEntity = await userMgr.FindByNameAsync(identity.Name!);
         if (userEntity == null) {
             return NotFound();
         }

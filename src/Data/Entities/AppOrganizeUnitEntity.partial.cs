@@ -23,7 +23,10 @@ partial class AppOrganizeUnitEntity {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
             Id = id;
         }
-        if (!string.IsNullOrEmpty(model.ParentId) && long.TryParse(model.ParentId, out var parentId)) {
+        if (string.IsNullOrEmpty(model.ParentId)) {
+            ParentId = 0;
+        }
+        else if (long.TryParse(model.ParentId, out var parentId)) {
             ParentId = parentId;
         }
         Name = model.Name;

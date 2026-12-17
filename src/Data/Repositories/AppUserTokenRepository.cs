@@ -98,6 +98,7 @@ public partial class AppUserTokenRepository(
         await session.FlushAsync(token);
         session.Clear();
         model.Id = entity.Id.ToString();
+        model.UpdatedAt = entity.UpdatedAt;
     }
 
     public async Task<bool> ExistsAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
@@ -120,6 +121,7 @@ public partial class AppUserTokenRepository(
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
+        model.UpdatedAt = entity.UpdatedAt;
     }
 
     public async Task DeleteTokenForUserAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
@@ -138,6 +140,7 @@ public partial class AppUserTokenRepository(
         var entity = new AppUserTokenEntity();
         entity.FromModel(model);
         entity.User = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
+        entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
@@ -164,6 +167,7 @@ public partial class AppUserTokenRepository(
         var oldValue = entity.Value;
         entity.FromModel(model);
         entity.Id = id;
+        entity.UpdatedAt = DateTime.Now;
         // Remove the cache entry of the old token value before it is overwritten;
         await cache.RemoveAsync(oldValue!, token);
         if (oldValue != entity.Value) {
