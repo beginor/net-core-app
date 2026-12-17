@@ -41,7 +41,7 @@ public partial class AppStorageRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppStorageModel> {
             Total = total,
-            Data = data.Select(AppStorageEntity.ToModel).ToList(),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -137,7 +137,7 @@ public partial class AppStorageRepository(
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppStorageEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task DeleteAsync(long id, CancellationToken token = default) {
@@ -151,7 +151,7 @@ public partial class AppStorageRepository(
 
     public async Task<AppStorageModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppStorageEntity>(id, token);
-        return entity == null ? null : AppStorageEntity.ToModel(entity);
+        return entity == null ? null : entity.ToModel();
     }
 
     public async Task<AppStorageModel> UpdateAsync(long id, AppStorageModel model, CancellationToken token = default) {
@@ -161,7 +161,7 @@ public partial class AppStorageRepository(
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppStorageEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

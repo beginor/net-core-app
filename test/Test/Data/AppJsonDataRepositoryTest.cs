@@ -55,7 +55,7 @@ public class AppJsonDataRepositoryTest : BaseTest<IAppJsonDataRepository> {
             Name = "test",
             Value = System.Text.Json.JsonDocument.Parse("{}").RootElement
         };
-        var model = AppJsonDataEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model, Is.Not.Null);
         Assert.That(model.Id, Is.EqualTo(entity.Id.ToString()));
         entity = new AppJsonDataEntity();

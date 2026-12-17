@@ -58,7 +58,7 @@ public partial class AppNavItemRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppNavItemModel> {
             Total = total,
-            Data = data.Select(AppNavItemEntity.ToModel).ToList(),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -84,7 +84,7 @@ public partial class AppNavItemRepository(
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppNavItemEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task<AppNavItemModel> UpdateAsync(
@@ -110,7 +110,7 @@ public partial class AppNavItemRepository(
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppNavItemEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task<MenuNodeModel> GetMenuAsync(
@@ -183,7 +183,7 @@ public partial class AppNavItemRepository(
         CancellationToken token = default
     ) {
         var entity = await session.GetAsync<AppNavItemEntity>(id, token);
-        return entity == null ? null : AppNavItemEntity.ToModel(entity);
+        return entity == null ? null : entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(

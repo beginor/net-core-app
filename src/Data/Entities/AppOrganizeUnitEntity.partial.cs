@@ -7,15 +7,15 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppOrganizeUnitEntity {
 
-    public static AppOrganizeUnitModel ToModel(AppOrganizeUnitEntity entity) {
+    public virtual AppOrganizeUnitModel ToModel() {
         return new AppOrganizeUnitModel {
-            Id = entity.Id.ToString(),
-            ParentId = entity.ParentId.ToString(),
-            Name = entity.Name,
-            Description = entity.Description,
-            Sequence = entity.Sequence,
-            Level = entity.Level,
-            Expand = entity.Expand,
+            Id = Id.ToString(),
+            ParentId = ParentId.ToString(),
+            Name = Name,
+            Description = Description,
+            Sequence = Sequence,
+            Level = Level,
+            Expand = Expand,
         };
     }
 
@@ -36,10 +36,10 @@ partial class AppOrganizeUnitEntity {
         entity.Expand = model.Expand;
     }
 
-    public static StringIdNameEntity ToIdName(AppOrganizeUnitEntity entity) {
+    public virtual StringIdNameEntity ToIdName() {
         return new StringIdNameEntity {
-            Id = entity.Id.ToString(),
-            Name = entity.Name,
+            Id = Id.ToString(),
+            Name = Name,
         };
     }
 

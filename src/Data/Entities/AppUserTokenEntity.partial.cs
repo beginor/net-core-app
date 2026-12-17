@@ -6,16 +6,16 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppUserTokenEntity {
 
-    public static AppUserTokenModel ToModel(AppUserTokenEntity entity) {
+    public virtual AppUserTokenModel ToModel() {
         return new AppUserTokenModel {
-            Id = entity.Id.ToString(),
-            Name = entity.Name,
-            Value = entity.Value,
-            Roles = entity.Roles,
-            Privileges = entity.Privileges,
-            Urls = entity.Urls,
-            ExpiresAt = entity.ExpiresAt,
-            UpdatedAt = entity.UpdatedAt,
+            Id = Id.ToString(),
+            Name = Name,
+            Value = Value,
+            Roles = Roles,
+            Privileges = Privileges,
+            Urls = Urls,
+            ExpiresAt = ExpiresAt,
+            UpdatedAt = UpdatedAt,
         };
     }
 

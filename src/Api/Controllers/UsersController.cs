@@ -64,7 +64,7 @@ public class UsersController(
                 .ToListAsync();
             await userMgr.AddToRolesAsync(user, defaultRoles);
             if (result.Succeeded) {
-                model = AppUserEntity.ToModel(user);
+                model = user.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -157,7 +157,7 @@ public class UsersController(
             }
 
             var data = query.Skip(model.Skip).Take(model.Take).ToList();
-            var models = data.Select(AppUserEntity.ToModel).ToList();
+            var models = data.Select(u => u.ToModel()).ToList();
             var result = new PaginatedResponseModel<AppUserModel> {
                 Skip = model.Skip,
                 Take = model.Take,
@@ -184,7 +184,7 @@ public class UsersController(
             if (user == null) {
                 return NotFound();
             }
-            var model = AppUserEntity.ToModel(user);
+            var model = user.ToModel();
             return model;
         }
         catch (Exception ex) {
@@ -217,7 +217,7 @@ public class UsersController(
             AppUserEntity.FromModel(user, model);
             var result = await userMgr.UpdateAsync(user);
             if (result.Succeeded) {
-                model = AppUserEntity.ToModel(user);
+                model = user.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -361,7 +361,7 @@ public class UsersController(
             var roles = await roleMgr.Roles
                 .Where(r => roleNames.Contains(r.Name!))
                 .ToListAsync();
-            var models = roles.Select(AppRoleEntity.ToModel).ToList();
+            var models = roles.Select(r => r.ToModel()).ToList();
             return models;
         }
         catch (Exception ex) {

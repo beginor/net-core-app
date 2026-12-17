@@ -54,7 +54,7 @@ public class RolesController(
             AppRoleEntity.FromModel(role, model);
             var result = await roleMgr.CreateAsync(role);
             if (result.Succeeded) {
-                model = AppRoleEntity.ToModel(role);
+                model = role.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -146,7 +146,7 @@ public class RolesController(
             if (role == null) {
                 return NotFound();
             }
-            var model = AppRoleEntity.ToModel(role);
+            var model = role.ToModel();
             return model;
         }
         catch (Exception ex) {
@@ -175,7 +175,7 @@ public class RolesController(
             AppRoleEntity.FromModel(role, model);
             var result = await roleMgr.UpdateAsync(role);
             if (result.Succeeded) {
-                model = AppRoleEntity.ToModel(role);
+                model = role.ToModel();
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -202,7 +202,7 @@ public class RolesController(
                 return NotFound();
             }
             var users = await userMgr.GetUsersInRoleAsync(role.Name!);
-            var models = users.Select(AppUserEntity.ToModel).ToList();
+            var models = users.Select(u => u.ToModel()).ToList();
             return models;
         }
         catch (Exception ex) {

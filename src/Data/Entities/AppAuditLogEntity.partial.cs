@@ -6,20 +6,20 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppAuditLogEntity {
 
-    public static AppAuditLogModel ToModel(AppAuditLogEntity entity) {
+    public virtual AppAuditLogModel ToModel() {
         return new AppAuditLogModel {
-            Id = entity.Id.ToString(),
-            Ip = entity.Ip,
-            HostName = entity.HostName,
-            RequestPath = entity.RequestPath,
-            RequestMethod = entity.RequestMethod,
-            UserName = entity.UserName,
-            StartAt = entity.StartAt,
-            Duration = entity.Duration,
-            ResponseCode = entity.ResponseCode,
-            ControllerName = entity.ControllerName,
-            ActionName = entity.ActionName,
-            Description = entity.Description,
+            Id = Id.ToString(),
+            Ip = Ip,
+            HostName = HostName,
+            RequestPath = RequestPath,
+            RequestMethod = RequestMethod,
+            UserName = UserName,
+            StartAt = StartAt,
+            Duration = Duration,
+            ResponseCode = ResponseCode,
+            ControllerName = ControllerName,
+            ActionName = ActionName,
+            Description = Description,
         };
     }
 

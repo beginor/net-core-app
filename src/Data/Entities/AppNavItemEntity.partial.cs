@@ -6,19 +6,19 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppNavItemEntity {
 
-    public static AppNavItemModel ToModel(AppNavItemEntity entity) {
+    public virtual AppNavItemModel ToModel() {
         return new AppNavItemModel {
-            Id = entity.Id.ToString(),
-            ParentId = entity.ParentId?.ToString(),
-            Title = entity.Title,
-            Tooltip = entity.Tooltip,
-            Icon = entity.Icon,
-            Url = entity.Url,
-            Sequence = entity.Sequence,
-            Roles = entity.Roles,
-            Target = entity.Target,
-            FrameUrl = entity.FrameUrl,
-            IsHidden = entity.IsHidden,
+            Id = Id.ToString(),
+            ParentId = ParentId?.ToString(),
+            Title = Title,
+            Tooltip = Tooltip,
+            Icon = Icon,
+            Url = Url,
+            Sequence = Sequence,
+            Roles = Roles,
+            Target = Target,
+            FrameUrl = FrameUrl,
+            IsHidden = IsHidden,
         };
     }
 

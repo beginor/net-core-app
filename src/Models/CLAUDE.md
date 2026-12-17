@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 与实体的映射
 
-- 实体 ↔ 模型的互转由实体 partial 文件上的静态方法 `XxxEntity.ToModel(entity)` / `XxxEntity.FromModel(entity, model)` 手写实现，不再使用 AutoMapper。
+- 实体 ↔ 模型的互转由实体 partial 文件手写实现：`entity.ToModel()` 为实例方法，`XxxEntity.FromModel(entity, model)` 为静态方法，不再使用 AutoMapper。
 - 新增实体与模型时，在对应实体的 partial 文件补充转换方法，并同步更新 `test/Test/Data/ModelMappingTest.cs`。
 - 派生属性（如 `AppUserEntity.DisplayName = Surname + GivenName`）在转换方法里手写。
 - 具体约定见 `src/Data/Entities/CLAUDE.md`。

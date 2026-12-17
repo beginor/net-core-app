@@ -32,7 +32,7 @@ public partial class AppPrivilegeRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppPrivilegeModel> {
             Total = total,
-            Data = data.Select(AppPrivilegeEntity.ToModel).ToList(),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -105,7 +105,7 @@ public partial class AppPrivilegeRepository(
         var entities = await session.Query<AppPrivilegeEntity>()
             .Where(p => names.Contains(p.Name!))
             .ToListAsync(token);
-        return entities.Select(AppPrivilegeEntity.ToModel).ToList();
+        return entities.Select(x => x.ToModel()).ToList();
     }
 
     public async Task<AppPrivilegeModel> SaveAsync(AppPrivilegeModel model, CancellationToken token = default) {
@@ -114,12 +114,12 @@ public partial class AppPrivilegeRepository(
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppPrivilegeEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task<AppPrivilegeModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppPrivilegeEntity>(id, token);
-        return entity == null ? null : AppPrivilegeEntity.ToModel(entity);
+        return entity == null ? null : entity.ToModel();
     }
 
     public async Task<AppPrivilegeModel> UpdateAsync(long id, AppPrivilegeModel model, CancellationToken token = default) {
@@ -129,7 +129,7 @@ public partial class AppPrivilegeRepository(
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppPrivilegeEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {
@@ -139,7 +139,7 @@ public partial class AppPrivilegeRepository(
 
     public async Task<IList<AppPrivilegeModel>> GetAllAsync(CancellationToken token = default) {
         var entities = await session.Query<AppPrivilegeEntity>().ToListAsync(token);
-        return entities.Select(AppPrivilegeEntity.ToModel).ToList();
+        return entities.Select(x => x.ToModel()).ToList();
     }
 
     public async Task<long> CountAllAsync(CancellationToken token = default) {

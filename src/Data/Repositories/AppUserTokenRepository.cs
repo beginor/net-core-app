@@ -41,7 +41,7 @@ public partial class AppUserTokenRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppUserTokenModel> {
             Total = total,
-            Data = data.Select(AppUserTokenEntity.ToModel).ToList(),
+            Data = data.Select(x => x.ToModel()).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -86,7 +86,7 @@ public partial class AppUserTokenRepository(
         var userId = user.GetUserId();
         var entity = await session.Query<AppUserTokenEntity>()
             .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
-        return entity == null ? null : AppUserTokenEntity.ToModel(entity);
+        return entity == null ? null : entity.ToModel();
     }
 
     public async Task SaveTokenForUserAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
@@ -144,7 +144,7 @@ public partial class AppUserTokenRepository(
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppUserTokenEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task DeleteAsync(long id, CancellationToken token = default) {
@@ -159,7 +159,7 @@ public partial class AppUserTokenRepository(
 
     public async Task<AppUserTokenModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppUserTokenEntity>(id, token);
-        return entity == null ? null : AppUserTokenEntity.ToModel(entity);
+        return entity == null ? null : entity.ToModel();
     }
 
     public async Task<AppUserTokenModel> UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default) {
@@ -176,7 +176,7 @@ public partial class AppUserTokenRepository(
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return AppUserTokenEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

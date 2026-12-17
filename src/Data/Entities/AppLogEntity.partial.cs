@@ -6,15 +6,15 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppLogEntity {
 
-    public static AppLogModel ToModel(AppLogEntity entity) {
+    public virtual AppLogModel ToModel() {
         return new AppLogModel {
-            Id = entity.Id.ToString(),
-            CreatedAt = entity.CreatedAt,
-            Thread = entity.Thread,
-            Level = entity.Level,
-            Logger = entity.Logger,
-            Message = entity.Message,
-            Exception = entity.Exception,
+            Id = Id.ToString(),
+            CreatedAt = CreatedAt,
+            Thread = Thread,
+            Level = Level,
+            Logger = Logger,
+            Message = Message,
+            Exception = Exception,
         };
     }
 

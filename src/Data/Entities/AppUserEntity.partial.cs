@@ -7,26 +7,26 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppUserEntity {
 
-    public static AppUserModel ToModel(AppUserEntity entity) {
+    public virtual AppUserModel ToModel() {
         return new AppUserModel {
-            Id = entity.Id,
-            UserName = entity.UserName,
-            Email = entity.Email,
-            EmailConfirmed = entity.EmailConfirmed,
-            PhoneNumber = entity.PhoneNumber,
-            PhoneNumberConfirmed = entity.PhoneNumberConfirmed,
-            LockoutEnabled = entity.LockoutEnabled,
-            LockoutEnd = entity.LockoutEnd,
-            AccessFailedCount = entity.AccessFailedCount,
-            CreatedAt = entity.CreatedAt,
-            LastLogin = entity.LastLogin,
-            LoginCount = entity.LoginCount,
-            Surname = entity.Surname,
-            GivenName = entity.GivenName,
-            DateOfBirth = entity.DateOfBirth,
-            Gender = entity.Gender,
-            StreetAddress = entity.StreetAddress,
-            OrganizeUnit = entity.OrganizeUnit == null ? null : AppOrganizeUnitEntity.ToIdName(entity.OrganizeUnit),
+            Id = Id,
+            UserName = UserName,
+            Email = Email,
+            EmailConfirmed = EmailConfirmed,
+            PhoneNumber = PhoneNumber,
+            PhoneNumberConfirmed = PhoneNumberConfirmed,
+            LockoutEnabled = LockoutEnabled,
+            LockoutEnd = LockoutEnd,
+            AccessFailedCount = AccessFailedCount,
+            CreatedAt = CreatedAt,
+            LastLogin = LastLogin,
+            LoginCount = LoginCount,
+            Surname = Surname,
+            GivenName = GivenName,
+            DateOfBirth = DateOfBirth,
+            Gender = Gender,
+            StreetAddress = StreetAddress,
+            OrganizeUnit = OrganizeUnit?.ToIdName(),
         };
     }
 
@@ -57,10 +57,10 @@ partial class AppUserEntity {
         }
     }
 
-    public static StringIdNameEntity ToIdName(AppUserEntity entity) {
+    public virtual StringIdNameEntity ToIdName() {
         return new StringIdNameEntity {
-            Id = entity.Id,
-            Name = entity.DisplayName,
+            Id = Id,
+            Name = DisplayName,
         };
     }
 

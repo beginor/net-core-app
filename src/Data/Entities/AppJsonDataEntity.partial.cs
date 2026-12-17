@@ -6,13 +6,13 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppJsonDataEntity {
 
-    public static AppJsonDataModel ToModel(AppJsonDataEntity entity) {
+    public virtual AppJsonDataModel ToModel() {
         return new AppJsonDataModel {
-            Id = entity.Id.ToString(),
-            Value = entity.Value,
-            BusinessId = entity.BusinessId.ToString(),
-            Name = entity.Name,
-            UpdatedAt = entity.UpdatedAt,
+            Id = Id.ToString(),
+            Value = Value,
+            BusinessId = BusinessId.ToString(),
+            Name = Name,
+            UpdatedAt = UpdatedAt,
         };
     }
 

@@ -6,13 +6,13 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppStorageEntity {
 
-    public static AppStorageModel ToModel(AppStorageEntity entity) {
+    public virtual AppStorageModel ToModel() {
         return new AppStorageModel {
-            Id = entity.Id.ToString(),
-            AliasName = entity.AliasName,
-            RootFolder = entity.RootFolder,
-            Readonly = entity.Readonly,
-            Roles = entity.Roles,
+            Id = Id.ToString(),
+            AliasName = AliasName,
+            RootFolder = RootFolder,
+            Readonly = Readonly,
+            Roles = Roles,
         };
     }
 

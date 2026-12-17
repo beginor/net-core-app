@@ -7,13 +7,13 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppRoleEntity {
 
-    public static AppRoleModel ToModel(AppRoleEntity entity) {
+    public virtual AppRoleModel ToModel() {
         return new AppRoleModel {
-            Id = entity.Id,
-            Name = entity.Name,
-            Description = entity.Description,
-            IsAnonymous = entity.IsAnonymous,
-            IsDefault = entity.IsDefault,
+            Id = Id,
+            Name = Name,
+            Description = Description,
+            IsAnonymous = IsAnonymous,
+            IsDefault = IsDefault,
         };
     }
 
@@ -27,10 +27,10 @@ partial class AppRoleEntity {
         entity.IsDefault = model.IsDefault;
     }
 
-    public static StringIdNameEntity ToIdName(AppRoleEntity entity) {
+    public virtual StringIdNameEntity ToIdName() {
         return new StringIdNameEntity {
-            Id = entity.Id,
-            Name = entity.Name,
+            Id = Id,
+            Name = Name,
         };
     }
 

@@ -6,17 +6,17 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppAttachmentEntity {
 
-    public static AppAttachmentModel ToModel(AppAttachmentEntity entity) {
+    public virtual AppAttachmentModel ToModel() {
         return new AppAttachmentModel {
-            Id = entity.Id.ToString(),
-            ContentType = entity.ContentType,
-            CreatedAt = entity.CreatedAt,
-            CreatorId = entity.Creator?.Id,
-            CreatorName = entity.Creator?.DisplayName,
-            FileName = entity.FileName,
-            Length = entity.Length,
-            BusinessId = entity.BusinessId.ToString(),
-            FilePath = entity.FilePath,
+            Id = Id.ToString(),
+            ContentType = ContentType,
+            CreatedAt = CreatedAt,
+            CreatorId = Creator?.Id,
+            CreatorName = Creator?.DisplayName,
+            FileName = FileName,
+            Length = Length,
+            BusinessId = BusinessId.ToString(),
+            FilePath = FilePath,
         };
     }
 

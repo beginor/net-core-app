@@ -53,7 +53,7 @@ public partial class AppOrganizeUnitRepository(
         ";
         var models = await conn.QueryAsync<AppOrganizeUnitEntity>(sql, new { unitId });
         var result = new PaginatedResponseModel<AppOrganizeUnitModel> {
-            Data = models.Select(AppOrganizeUnitEntity.ToModel).ToList()
+            Data = models.Select(x => x.ToModel()).ToList()
         };
         return result;
     }
@@ -77,7 +77,7 @@ public partial class AppOrganizeUnitRepository(
         if (!canView) {
             throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {id}");
         }
-        return AppOrganizeUnitEntity.ToModel(entity);
+        return entity.ToModel();
     }
 
     public async Task DeleteAsync(
@@ -135,7 +135,7 @@ public partial class AppOrganizeUnitRepository(
             await session.FlushAsync(token);
             session.Clear();
             await tx.CommitAsync(token);
-            return AppOrganizeUnitEntity.ToModel(entity);
+            return entity.ToModel();
         }
         catch (Exception) {
             await tx.RollbackAsync(token);
@@ -190,7 +190,7 @@ public partial class AppOrganizeUnitRepository(
             await session.FlushAsync(token);
             session.Clear();
             await trans.CommitAsync(token);
-            return AppOrganizeUnitEntity.ToModel(entity);
+            return entity.ToModel();
         }
         catch (Exception) {
             await trans.RollbackAsync(token);
@@ -203,7 +203,7 @@ public partial class AppOrganizeUnitRepository(
         CancellationToken token = default
     ) {
         var entities = await QueryUnitPathAsync(unitId, token);
-        return entities.Select(AppOrganizeUnitEntity.ToModel).ToList();
+        return entities.Select(x => x.ToModel()).ToList();
     }
 
     public async Task<bool> CanViewOrganizeUnitAsync(

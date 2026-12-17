@@ -21,7 +21,7 @@ public class ModelMappingTest {
             GivenName = "三",
             OrganizeUnit = new AppOrganizeUnitEntity { Id = 5, Name = "研发部" },
         };
-        var model = AppUserEntity.ToModel(user);
+        var model = user.ToModel();
         Assert.That(model.Id, Is.EqualTo(user.Id));
         Assert.That(model.UserName, Is.EqualTo(user.UserName));
         Assert.That(model.Email, Is.EqualTo(user.Email));
@@ -44,7 +44,7 @@ public class ModelMappingTest {
             UserName = "TestUser",
             DisplayName = "测试用户",
         };
-        var idName = AppUserEntity.ToIdName(user);
+        var idName = user.ToIdName();
         Assert.That(user.Id, Is.EqualTo(idName.Id));
         // StringIdNameEntity.Name comes from DisplayName, not UserName;
         Assert.That(user.DisplayName, Is.EqualTo(idName.Name));
@@ -63,7 +63,7 @@ public class ModelMappingTest {
             Description = "测试角色",
             IsDefault = true,
         };
-        var model = AppRoleEntity.ToModel(role);
+        var model = role.ToModel();
         Assert.That(model.Id, Is.EqualTo(role.Id));
         Assert.That(model.Name, Is.EqualTo(role.Name));
         Assert.That(model.Description, Is.EqualTo(role.Description));
@@ -81,7 +81,7 @@ public class ModelMappingTest {
             Id = "000001",
             Name = "TestRole",
         };
-        var idName = AppRoleEntity.ToIdName(role);
+        var idName = role.ToIdName();
         Assert.That(role.Id, Is.EqualTo(idName.Id));
         Assert.That(role.Name, Is.EqualTo(idName.Name));
         role = AppRoleEntity.FromIdName(idName);
@@ -99,7 +99,7 @@ public class ModelMappingTest {
             Description = "说明",
             Sequence = 2.5f,
         };
-        var model = AppOrganizeUnitEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("10"));
         Assert.That(model.ParentId, Is.EqualTo("1"));
         Assert.That(model.Name, Is.EqualTo(entity.Name));
@@ -110,7 +110,7 @@ public class ModelMappingTest {
         Assert.That(back.ParentId, Is.EqualTo(entity.ParentId));
         Assert.That(back.Name, Is.EqualTo(entity.Name));
         // IdName mapping;
-        var idName = AppOrganizeUnitEntity.ToIdName(entity);
+        var idName = entity.ToIdName();
         Assert.That(idName.Id, Is.EqualTo("10"));
         Assert.That(idName.Name, Is.EqualTo(entity.Name));
         back = AppOrganizeUnitEntity.FromIdName(idName);
@@ -126,7 +126,7 @@ public class ModelMappingTest {
             Name = "测试数据",
             UpdatedAt = new DateTime(2024, 1, 2, 3, 4, 5),
         };
-        var model = AppJsonDataEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("7"));
         Assert.That(model.BusinessId, Is.EqualTo("42"));
         Assert.That(model.Name, Is.EqualTo(entity.Name));
@@ -150,7 +150,7 @@ public class ModelMappingTest {
             CreatedAt = new DateTime(2024, 1, 2),
             Creator = new AppUserEntity { Id = "u1", DisplayName = "管理员" },
         };
-        var model = AppAttachmentEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("3"));
         Assert.That(model.CreatorId, Is.EqualTo("u1"));
         Assert.That(model.CreatorName, Is.EqualTo("管理员"));
@@ -177,7 +177,7 @@ public class ModelMappingTest {
             Roles = new[] { "admin" },
             IsHidden = false,
         };
-        var model = AppNavItemEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("11"));
         Assert.That(model.ParentId, Is.Null);
         Assert.That(model.Title, Is.EqualTo(entity.Title));
@@ -198,7 +198,7 @@ public class ModelMappingTest {
             Description = "读取用户",
             IsRequired = true,
         };
-        var model = AppPrivilegeEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("13"));
         Assert.That(model.Module, Is.EqualTo(entity.Module));
         Assert.That(model.Name, Is.EqualTo(entity.Name));
@@ -222,7 +222,7 @@ public class ModelMappingTest {
             Duration = 12,
             ResponseCode = 200,
         };
-        var model = AppAuditLogEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("17"));
         Assert.That(model.Ip, Is.EqualTo(entity.Ip));
         Assert.That(model.ResponseCode, Is.EqualTo(entity.ResponseCode));
@@ -244,7 +244,7 @@ public class ModelMappingTest {
             Path = "/api/users",
             Message = "boom",
         };
-        var model = AppClientErrorEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("19"));
         Assert.That(model.UserAgent, Is.EqualTo(entity.UserAgent));
         // Id is ignored on the way back;
@@ -264,7 +264,7 @@ public class ModelMappingTest {
             Readonly = true,
             Roles = new[] { "admin" },
         };
-        var model = AppStorageEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("21"));
         Assert.That(model.AliasName, Is.EqualTo(entity.AliasName));
         Assert.That(model.RootFolder, Is.EqualTo(entity.RootFolder));
@@ -286,7 +286,7 @@ public class ModelMappingTest {
             UpdatedAt = new DateTime(2024, 1, 2),
             User = new AppUserEntity { Id = "u1" },
         };
-        var model = AppUserTokenEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("23"));
         Assert.That(model.Name, Is.EqualTo(entity.Name));
         Assert.That(model.Value, Is.EqualTo(entity.Value));
@@ -309,7 +309,7 @@ public class ModelMappingTest {
             Message = "hello",
             Exception = string.Empty,
         };
-        var model = AppLogEntity.ToModel(entity);
+        var model = entity.ToModel();
         Assert.That(model.Id, Is.EqualTo("25"));
         Assert.That(model.Level, Is.EqualTo(entity.Level));
         Assert.That(model.Message, Is.EqualTo(entity.Message));
