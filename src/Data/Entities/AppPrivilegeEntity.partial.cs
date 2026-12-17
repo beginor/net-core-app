@@ -6,24 +6,24 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppPrivilegeEntity {
 
-    public virtual AppPrivilegeModel ToModel() {
+    public static AppPrivilegeModel ToModel(AppPrivilegeEntity entity) {
         return new AppPrivilegeModel {
-            Id = Id.ToString(),
-            Module = Module,
-            Name = Name,
-            Description = Description,
-            IsRequired = IsRequired,
+            Id = entity.Id.ToString(),
+            Module = entity.Module,
+            Name = entity.Name,
+            Description = entity.Description,
+            IsRequired = entity.IsRequired,
         };
     }
 
-    public virtual void FromModel(AppPrivilegeModel model) {
+    public static void FromModel(AppPrivilegeEntity entity, AppPrivilegeModel model) {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
-            Id = id;
+            entity.Id = id;
         }
-        Module = model.Module;
-        Name = model.Name;
-        Description = model.Description;
-        IsRequired = model.IsRequired;
+        entity.Module = model.Module;
+        entity.Name = model.Name;
+        entity.Description = model.Description;
+        entity.IsRequired = model.IsRequired;
     }
 
 }

@@ -6,24 +6,24 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppStorageEntity {
 
-    public virtual AppStorageModel ToModel() {
+    public static AppStorageModel ToModel(AppStorageEntity entity) {
         return new AppStorageModel {
-            Id = Id.ToString(),
-            AliasName = AliasName,
-            RootFolder = RootFolder,
-            Readonly = Readonly,
-            Roles = Roles,
+            Id = entity.Id.ToString(),
+            AliasName = entity.AliasName,
+            RootFolder = entity.RootFolder,
+            Readonly = entity.Readonly,
+            Roles = entity.Roles,
         };
     }
 
-    public virtual void FromModel(AppStorageModel model) {
+    public static void FromModel(AppStorageEntity entity, AppStorageModel model) {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
-            Id = id;
+            entity.Id = id;
         }
-        AliasName = model.AliasName;
-        RootFolder = model.RootFolder;
-        Readonly = model.Readonly;
-        Roles = model.Roles;
+        entity.AliasName = model.AliasName;
+        entity.RootFolder = model.RootFolder;
+        entity.Readonly = model.Readonly;
+        entity.Roles = model.Roles;
     }
 
 }

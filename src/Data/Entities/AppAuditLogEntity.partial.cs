@@ -6,36 +6,36 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppAuditLogEntity {
 
-    public virtual AppAuditLogModel ToModel() {
+    public static AppAuditLogModel ToModel(AppAuditLogEntity entity) {
         return new AppAuditLogModel {
-            Id = Id.ToString(),
-            Ip = Ip,
-            HostName = HostName,
-            RequestPath = RequestPath,
-            RequestMethod = RequestMethod,
-            UserName = UserName,
-            StartAt = StartAt,
-            Duration = Duration,
-            ResponseCode = ResponseCode,
-            ControllerName = ControllerName,
-            ActionName = ActionName,
-            Description = Description,
+            Id = entity.Id.ToString(),
+            Ip = entity.Ip,
+            HostName = entity.HostName,
+            RequestPath = entity.RequestPath,
+            RequestMethod = entity.RequestMethod,
+            UserName = entity.UserName,
+            StartAt = entity.StartAt,
+            Duration = entity.Duration,
+            ResponseCode = entity.ResponseCode,
+            ControllerName = entity.ControllerName,
+            ActionName = entity.ActionName,
+            Description = entity.Description,
         };
     }
 
-    public virtual void FromModel(AppAuditLogModel model) {
+    public static void FromModel(AppAuditLogEntity entity, AppAuditLogModel model) {
         // Id is ignored on the way back;
-        Ip = model.Ip;
-        HostName = model.HostName;
-        RequestPath = model.RequestPath;
-        RequestMethod = model.RequestMethod;
-        UserName = model.UserName;
-        StartAt = model.StartAt;
-        Duration = model.Duration;
-        ResponseCode = model.ResponseCode;
-        ControllerName = model.ControllerName;
-        ActionName = model.ActionName;
-        Description = model.Description;
+        entity.Ip = model.Ip;
+        entity.HostName = model.HostName;
+        entity.RequestPath = model.RequestPath;
+        entity.RequestMethod = model.RequestMethod;
+        entity.UserName = model.UserName;
+        entity.StartAt = model.StartAt;
+        entity.Duration = model.Duration;
+        entity.ResponseCode = model.ResponseCode;
+        entity.ControllerName = model.ControllerName;
+        entity.ActionName = model.ActionName;
+        entity.Description = model.Description;
     }
 
 }

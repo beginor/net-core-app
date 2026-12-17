@@ -28,7 +28,7 @@ public partial class AppClientErrorRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppClientErrorModel> {
             Total = total,
-            Data = data.Select(x => x.ToModel()).ToList(),
+            Data = data.Select(AppClientErrorEntity.ToModel).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -36,11 +36,11 @@ public partial class AppClientErrorRepository(
 
     public async Task<AppClientErrorModel> SaveAsync(AppClientErrorModel model, CancellationToken token = default) {
         var entity = new AppClientErrorEntity();
-        entity.FromModel(model);
+        AppClientErrorEntity.FromModel(entity, model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppClientErrorEntity.ToModel(entity);
     }
 
     public async Task DeleteAsync(long id, CancellationToken token = default) {
@@ -54,17 +54,17 @@ public partial class AppClientErrorRepository(
 
     public async Task<AppClientErrorModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppClientErrorEntity>(id, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppClientErrorEntity.ToModel(entity);
     }
 
     public async Task<AppClientErrorModel> UpdateAsync(long id, AppClientErrorModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppClientErrorEntity>(id, token);
-        entity.FromModel(model);
+        AppClientErrorEntity.FromModel(entity, model);
         entity.Id = id;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppClientErrorEntity.ToModel(entity);
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

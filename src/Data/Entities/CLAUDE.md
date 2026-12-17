@@ -20,8 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 实体与 Model 的转换约定
 
 - 每个实体对应一个 `XxxEntity.partial.cs` 文件，实体主类必须声明为 `partial`，partial 文件同样使用 `#nullable disable`。
-- 实例转换方法必须声明为 `virtual`：NHibernate 创建实体 proxy 时要求所有公共实例方法可重写，否则抛出 `InvalidProxyTypeException`（静态方法不受此限制）。
-- 方法命名：`ToModel()` 实体转 Model；`FromModel(model)` 把 Model 写回实体；需要 ID-名称对的实体提供 `ToIdName()` 与静态 `FromIdName(model)`（对应 `StringIdNameEntity`）；仅单向映射的实体（如 `AppLogEntity`）只实现 `ToModel()`。
+- 转换方法一律声明为 `static`：`ToModel(entity)` 实体转 Model；`FromModel(entity, model)` 把 Model 写回实体；需要 ID-名称对的实体提供 `ToIdName(entity)` 与 `FromIdName(model)`（对应 `StringIdNameEntity`）；仅单向映射的实体（如 `AppLogEntity`）只实现 `ToModel`。静态方法不受 NHibernate 代理对 `virtual` 实例方法的要求约束。
 - Id 转换：Model 的 Id 是字符串，实体是 `long`。`ToModel()` 用 `ToString()`；`FromModel()` 必须先判空再 `long.TryParse`，解析失败保持默认值，不要直接 `long.Parse`。
 - 由仓储或调用方赋值的字段（如 `Creator`、`CreatedAt`、`Updater`、`UpdatedAt`、`IsDeleted`、`User`、`Code`）不在 `FromModel()` 中映射，并在方法内用注释说明。
 - 特殊派生字段（如 `AppUserEntity.DisplayName` 由 `Surname + GivenName` 拼成）在转换方法中手写，不依赖命名约定。

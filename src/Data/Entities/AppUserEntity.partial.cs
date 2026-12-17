@@ -7,60 +7,60 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppUserEntity {
 
-    public virtual AppUserModel ToModel() {
+    public static AppUserModel ToModel(AppUserEntity entity) {
         return new AppUserModel {
-            Id = Id,
-            UserName = UserName,
-            Email = Email,
-            EmailConfirmed = EmailConfirmed,
-            PhoneNumber = PhoneNumber,
-            PhoneNumberConfirmed = PhoneNumberConfirmed,
-            LockoutEnabled = LockoutEnabled,
-            LockoutEnd = LockoutEnd,
-            AccessFailedCount = AccessFailedCount,
-            CreatedAt = CreatedAt,
-            LastLogin = LastLogin,
-            LoginCount = LoginCount,
-            Surname = Surname,
-            GivenName = GivenName,
-            DateOfBirth = DateOfBirth,
-            Gender = Gender,
-            StreetAddress = StreetAddress,
-            OrganizeUnit = OrganizeUnit?.ToIdName(),
+            Id = entity.Id,
+            UserName = entity.UserName,
+            Email = entity.Email,
+            EmailConfirmed = entity.EmailConfirmed,
+            PhoneNumber = entity.PhoneNumber,
+            PhoneNumberConfirmed = entity.PhoneNumberConfirmed,
+            LockoutEnabled = entity.LockoutEnabled,
+            LockoutEnd = entity.LockoutEnd,
+            AccessFailedCount = entity.AccessFailedCount,
+            CreatedAt = entity.CreatedAt,
+            LastLogin = entity.LastLogin,
+            LoginCount = entity.LoginCount,
+            Surname = entity.Surname,
+            GivenName = entity.GivenName,
+            DateOfBirth = entity.DateOfBirth,
+            Gender = entity.Gender,
+            StreetAddress = entity.StreetAddress,
+            OrganizeUnit = entity.OrganizeUnit == null ? null : AppOrganizeUnitEntity.ToIdName(entity.OrganizeUnit),
         };
     }
 
-    public virtual void FromModel(AppUserModel model) {
+    public static void FromModel(AppUserEntity entity, AppUserModel model) {
         if (!string.IsNullOrEmpty(model.Id)) {
-            Id = model.Id;
+            entity.Id = model.Id;
         }
-        UserName = model.UserName;
-        Email = model.Email;
-        EmailConfirmed = model.EmailConfirmed;
-        PhoneNumber = model.PhoneNumber;
-        PhoneNumberConfirmed = model.PhoneNumberConfirmed;
-        LockoutEnabled = model.LockoutEnabled;
-        LockoutEnd = model.LockoutEnd;
-        AccessFailedCount = model.AccessFailedCount;
-        CreatedAt = model.CreatedAt;
-        LastLogin = model.LastLogin;
-        LoginCount = model.LoginCount;
-        Surname = model.Surname;
-        GivenName = model.GivenName;
-        DateOfBirth = model.DateOfBirth;
-        Gender = model.Gender;
-        StreetAddress = model.StreetAddress;
-        DisplayName = model.Surname + model.GivenName;
+        entity.UserName = model.UserName;
+        entity.Email = model.Email;
+        entity.EmailConfirmed = model.EmailConfirmed;
+        entity.PhoneNumber = model.PhoneNumber;
+        entity.PhoneNumberConfirmed = model.PhoneNumberConfirmed;
+        entity.LockoutEnabled = model.LockoutEnabled;
+        entity.LockoutEnd = model.LockoutEnd;
+        entity.AccessFailedCount = model.AccessFailedCount;
+        entity.CreatedAt = model.CreatedAt;
+        entity.LastLogin = model.LastLogin;
+        entity.LoginCount = model.LoginCount;
+        entity.Surname = model.Surname;
+        entity.GivenName = model.GivenName;
+        entity.DateOfBirth = model.DateOfBirth;
+        entity.Gender = model.Gender;
+        entity.StreetAddress = model.StreetAddress;
+        entity.DisplayName = model.Surname + model.GivenName;
         // Only replace OrganizeUnit when it actually changes, so a managed entity from the session is kept;
-        if (model.OrganizeUnit != null && (OrganizeUnit == null || OrganizeUnit.Id.ToString() != model.OrganizeUnit.Id)) {
-            OrganizeUnit = AppOrganizeUnitEntity.FromIdName(model.OrganizeUnit);
+        if (model.OrganizeUnit != null && (entity.OrganizeUnit == null || entity.OrganizeUnit.Id.ToString() != model.OrganizeUnit.Id)) {
+            entity.OrganizeUnit = AppOrganizeUnitEntity.FromIdName(model.OrganizeUnit);
         }
     }
 
-    public virtual StringIdNameEntity ToIdName() {
+    public static StringIdNameEntity ToIdName(AppUserEntity entity) {
         return new StringIdNameEntity {
-            Id = Id,
-            Name = DisplayName,
+            Id = entity.Id,
+            Name = entity.DisplayName,
         };
     }
 

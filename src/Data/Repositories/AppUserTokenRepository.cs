@@ -41,7 +41,7 @@ public partial class AppUserTokenRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppUserTokenModel> {
             Total = total,
-            Data = data.Select(x => x.ToModel()).ToList(),
+            Data = data.Select(AppUserTokenEntity.ToModel).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -86,12 +86,12 @@ public partial class AppUserTokenRepository(
         var userId = user.GetUserId();
         var entity = await session.Query<AppUserTokenEntity>()
             .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppUserTokenEntity.ToModel(entity);
     }
 
     public async Task SaveTokenForUserAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
         var entity = new AppUserTokenEntity();
-        entity.FromModel(model);
+        AppUserTokenEntity.FromModel(entity, model);
         entity.User = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
@@ -115,7 +115,7 @@ public partial class AppUserTokenRepository(
             throw new Exception($"entity AppUserToken with id {id} is null");
         }
         await cache.RemoveAsync(entity.Value!, token);
-        entity.FromModel(model);
+        AppUserTokenEntity.FromModel(entity, model);
         entity.User = appUser;
         entity.UpdatedAt = DateTime.Now;
         await session.UpdateAsync(entity, token);
@@ -138,13 +138,13 @@ public partial class AppUserTokenRepository(
 
     public async Task<AppUserTokenModel> SaveAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
         var entity = new AppUserTokenEntity();
-        entity.FromModel(model);
+        AppUserTokenEntity.FromModel(entity, model);
         entity.User = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppUserTokenEntity.ToModel(entity);
     }
 
     public async Task DeleteAsync(long id, CancellationToken token = default) {
@@ -159,13 +159,13 @@ public partial class AppUserTokenRepository(
 
     public async Task<AppUserTokenModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppUserTokenEntity>(id, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppUserTokenEntity.ToModel(entity);
     }
 
     public async Task<AppUserTokenModel> UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppUserTokenEntity>(id, token);
         var oldValue = entity.Value;
-        entity.FromModel(model);
+        AppUserTokenEntity.FromModel(entity, model);
         entity.Id = id;
         entity.UpdatedAt = DateTime.Now;
         // Remove the cache entry of the old token value before it is overwritten;
@@ -176,7 +176,7 @@ public partial class AppUserTokenRepository(
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppUserTokenEntity.ToModel(entity);
     }
 
     public async Task<bool> ExistAsync(long id, CancellationToken token = default) {

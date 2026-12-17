@@ -52,7 +52,7 @@ public partial class AppAttachmentRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppAttachmentModel> {
             Total = total,
-            Data = data.Select(x => x.ToModel()).ToList(),
+            Data = data.Select(AppAttachmentEntity.ToModel).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -66,7 +66,7 @@ public partial class AppAttachmentRepository(
         CancellationToken token = default
     ) {
         var entity = new AppAttachmentEntity();
-        entity.FromModel(model);
+        AppAttachmentEntity.FromModel(entity, model);
         var isLocalTrans = false;
         var trans = session.GetCurrentTransaction();
         if (trans == null) {
@@ -101,7 +101,7 @@ public partial class AppAttachmentRepository(
             var destFolder = Path.Combine(storageDir, filePath);
             file.MoveTo(destFolder);
             session.Clear();
-            return entity.ToModel();
+            return AppAttachmentEntity.ToModel(entity);
         }
         catch (Exception) {
             if (isLocalTrans) {
@@ -170,7 +170,7 @@ public partial class AppAttachmentRepository(
 
     public async Task<AppAttachmentModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppAttachmentEntity>(id, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppAttachmentEntity.ToModel(entity);
     }
 
     public async Task<int> DeleteByBusinessIdAsync(long businessId, CancellationToken token = default) {

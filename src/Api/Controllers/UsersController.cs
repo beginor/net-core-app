@@ -55,7 +55,7 @@ public class UsersController(
                 return BadRequest($"User with {model.Email} exists!");
             }
             user = new AppUserEntity();
-            user.FromModel(model);
+            AppUserEntity.FromModel(user, model);
             var result = await userMgr.CreateAsync(user);
             // add default roles to new created user;
             var defaultRoles = await roleMgr.Roles
@@ -64,7 +64,7 @@ public class UsersController(
                 .ToListAsync();
             await userMgr.AddToRolesAsync(user, defaultRoles);
             if (result.Succeeded) {
-                model = user.ToModel();
+                model = AppUserEntity.ToModel(user);
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -157,7 +157,7 @@ public class UsersController(
             }
 
             var data = query.Skip(model.Skip).Take(model.Take).ToList();
-            var models = data.Select(u => u.ToModel()).ToList();
+            var models = data.Select(AppUserEntity.ToModel).ToList();
             var result = new PaginatedResponseModel<AppUserModel> {
                 Skip = model.Skip,
                 Take = model.Take,
@@ -184,7 +184,7 @@ public class UsersController(
             if (user == null) {
                 return NotFound();
             }
-            var model = user.ToModel();
+            var model = AppUserEntity.ToModel(user);
             return model;
         }
         catch (Exception ex) {
@@ -214,10 +214,10 @@ public class UsersController(
                 var unitId = long.Parse(model.OrganizeUnit.Id!);
                 user.OrganizeUnit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
             }
-            user.FromModel(model);
+            AppUserEntity.FromModel(user, model);
             var result = await userMgr.UpdateAsync(user);
             if (result.Succeeded) {
-                model = user.ToModel();
+                model = AppUserEntity.ToModel(user);
                 return model;
             }
             return BadRequest(result.GetErrorsString());
@@ -361,7 +361,7 @@ public class UsersController(
             var roles = await roleMgr.Roles
                 .Where(r => roleNames.Contains(r.Name!))
                 .ToListAsync();
-            var models = roles.Select(r => r.ToModel()).ToList();
+            var models = roles.Select(AppRoleEntity.ToModel).ToList();
             return models;
         }
         catch (Exception ex) {

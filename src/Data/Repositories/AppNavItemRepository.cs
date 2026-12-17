@@ -58,7 +58,7 @@ public partial class AppNavItemRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppNavItemModel> {
             Total = total,
-            Data = data.Select(x => x.ToModel()).ToList(),
+            Data = data.Select(AppNavItemEntity.ToModel).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -71,7 +71,7 @@ public partial class AppNavItemRepository(
     ) {
         // Map to entity;
         var entity = new AppNavItemEntity();
-        entity.FromModel(model);
+        AppNavItemEntity.FromModel(entity, model);
         var appUser = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
         // Assign creator;
         entity.Creator = appUser;
@@ -84,7 +84,7 @@ public partial class AppNavItemRepository(
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppNavItemEntity.ToModel(entity);
     }
 
     public async Task<AppNavItemModel> UpdateAsync(
@@ -103,14 +103,14 @@ public partial class AppNavItemRepository(
                 $"导航节点 {id} 不存在！"
             );
         }
-        entity.FromModel(model);
+        AppNavItemEntity.FromModel(entity, model);
         entity.Id = id;
         entity.Updater = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
         entity.UpdatedAt = DateTime.Now;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppNavItemEntity.ToModel(entity);
     }
 
     public async Task<MenuNodeModel> GetMenuAsync(
@@ -183,7 +183,7 @@ public partial class AppNavItemRepository(
         CancellationToken token = default
     ) {
         var entity = await session.GetAsync<AppNavItemEntity>(id, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppNavItemEntity.ToModel(entity);
     }
 
     public async Task<bool> ExistAsync(

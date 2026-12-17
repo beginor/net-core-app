@@ -6,30 +6,30 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppUserTokenEntity {
 
-    public virtual AppUserTokenModel ToModel() {
+    public static AppUserTokenModel ToModel(AppUserTokenEntity entity) {
         return new AppUserTokenModel {
-            Id = Id.ToString(),
-            Name = Name,
-            Value = Value,
-            Roles = Roles,
-            Privileges = Privileges,
-            Urls = Urls,
-            ExpiresAt = ExpiresAt,
-            UpdatedAt = UpdatedAt,
+            Id = entity.Id.ToString(),
+            Name = entity.Name,
+            Value = entity.Value,
+            Roles = entity.Roles,
+            Privileges = entity.Privileges,
+            Urls = entity.Urls,
+            ExpiresAt = entity.ExpiresAt,
+            UpdatedAt = entity.UpdatedAt,
         };
     }
 
-    public virtual void FromModel(AppUserTokenModel model) {
+    public static void FromModel(AppUserTokenEntity entity, AppUserTokenModel model) {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
-            Id = id;
+            entity.Id = id;
         }
-        Name = model.Name;
-        Value = model.Value;
-        Roles = model.Roles;
-        Privileges = model.Privileges;
-        Urls = model.Urls;
-        ExpiresAt = model.ExpiresAt;
-        UpdatedAt = model.UpdatedAt;
+        entity.Name = model.Name;
+        entity.Value = model.Value;
+        entity.Roles = model.Roles;
+        entity.Privileges = model.Privileges;
+        entity.Urls = model.Urls;
+        entity.ExpiresAt = model.ExpiresAt;
+        entity.UpdatedAt = model.UpdatedAt;
         // User is assigned by the repository;
     }
 

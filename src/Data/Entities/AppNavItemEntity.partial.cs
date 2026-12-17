@@ -6,36 +6,36 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppNavItemEntity {
 
-    public virtual AppNavItemModel ToModel() {
+    public static AppNavItemModel ToModel(AppNavItemEntity entity) {
         return new AppNavItemModel {
-            Id = Id.ToString(),
-            ParentId = ParentId?.ToString(),
-            Title = Title,
-            Tooltip = Tooltip,
-            Icon = Icon,
-            Url = Url,
-            Sequence = Sequence,
-            Roles = Roles,
-            Target = Target,
-            FrameUrl = FrameUrl,
-            IsHidden = IsHidden,
+            Id = entity.Id.ToString(),
+            ParentId = entity.ParentId?.ToString(),
+            Title = entity.Title,
+            Tooltip = entity.Tooltip,
+            Icon = entity.Icon,
+            Url = entity.Url,
+            Sequence = entity.Sequence,
+            Roles = entity.Roles,
+            Target = entity.Target,
+            FrameUrl = entity.FrameUrl,
+            IsHidden = entity.IsHidden,
         };
     }
 
-    public virtual void FromModel(AppNavItemModel model) {
+    public static void FromModel(AppNavItemEntity entity, AppNavItemModel model) {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
-            Id = id;
+            entity.Id = id;
         }
-        ParentId = long.TryParse(model.ParentId, out var parentId) ? parentId : null;
-        Title = model.Title;
-        Tooltip = model.Tooltip;
-        Icon = model.Icon;
-        Url = model.Url;
-        Sequence = model.Sequence;
-        Roles = model.Roles;
-        Target = model.Target;
-        FrameUrl = model.FrameUrl;
-        IsHidden = model.IsHidden;
+        entity.ParentId = long.TryParse(model.ParentId, out var parentId) ? parentId : null;
+        entity.Title = model.Title;
+        entity.Tooltip = model.Tooltip;
+        entity.Icon = model.Icon;
+        entity.Url = model.Url;
+        entity.Sequence = model.Sequence;
+        entity.Roles = model.Roles;
+        entity.Target = model.Target;
+        entity.FrameUrl = model.FrameUrl;
+        entity.IsHidden = model.IsHidden;
         // Creator, CreatedAt, Updater, UpdatedAt, IsDeleted are assigned by the repository;
     }
 

@@ -6,24 +6,24 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppClientErrorEntity {
 
-    public virtual AppClientErrorModel ToModel() {
+    public static AppClientErrorModel ToModel(AppClientErrorEntity entity) {
         return new AppClientErrorModel {
-            Id = Id.ToString(),
-            UserName = UserName,
-            OccuredAt = OccuredAt,
-            UserAgent = UserAgent,
-            Path = Path,
-            Message = Message,
+            Id = entity.Id.ToString(),
+            UserName = entity.UserName,
+            OccuredAt = entity.OccuredAt,
+            UserAgent = entity.UserAgent,
+            Path = entity.Path,
+            Message = entity.Message,
         };
     }
 
-    public virtual void FromModel(AppClientErrorModel model) {
+    public static void FromModel(AppClientErrorEntity entity, AppClientErrorModel model) {
         // Id is ignored on the way back;
-        UserName = model.UserName;
-        OccuredAt = model.OccuredAt;
-        UserAgent = model.UserAgent;
-        Path = model.Path;
-        Message = model.Message;
+        entity.UserName = model.UserName;
+        entity.OccuredAt = model.OccuredAt;
+        entity.UserAgent = model.UserAgent;
+        entity.Path = model.Path;
+        entity.Message = model.Message;
     }
 
 }

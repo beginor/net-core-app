@@ -45,7 +45,7 @@ public partial class AppJsonDataRepository(
         }
         return new PaginatedResponseModel<AppJsonDataModel> {
             Total = total,
-            Data = data.Select(x => x.ToModel()).ToList(),
+            Data = data.Select(AppJsonDataEntity.ToModel).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -64,16 +64,16 @@ public partial class AppJsonDataRepository(
         CancellationToken token = default
     ) {
         var entity = new AppJsonDataEntity();
-        entity.FromModel(model);
+        AppJsonDataEntity.FromModel(entity, model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppJsonDataEntity.ToModel(entity);
     }
 
     public async Task<AppJsonDataModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppJsonDataEntity>(id, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppJsonDataEntity.ToModel(entity);
     }
 
     public async Task<AppJsonDataModel> UpdateAsync(
@@ -82,12 +82,12 @@ public partial class AppJsonDataRepository(
         CancellationToken token = default
     ) {
         var entity = await session.LoadAsync<AppJsonDataEntity>(id, token);
-        entity.FromModel(model);
+        AppJsonDataEntity.FromModel(entity, model);
         entity.Id = id;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppJsonDataEntity.ToModel(entity);
     }
 
     public async Task DeleteAsync(

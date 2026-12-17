@@ -7,39 +7,39 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppOrganizeUnitEntity {
 
-    public virtual AppOrganizeUnitModel ToModel() {
+    public static AppOrganizeUnitModel ToModel(AppOrganizeUnitEntity entity) {
         return new AppOrganizeUnitModel {
-            Id = Id.ToString(),
-            ParentId = ParentId.ToString(),
-            Name = Name,
-            Description = Description,
-            Sequence = Sequence,
-            Level = Level,
-            Expand = Expand,
+            Id = entity.Id.ToString(),
+            ParentId = entity.ParentId.ToString(),
+            Name = entity.Name,
+            Description = entity.Description,
+            Sequence = entity.Sequence,
+            Level = entity.Level,
+            Expand = entity.Expand,
         };
     }
 
-    public virtual void FromModel(AppOrganizeUnitModel model) {
+    public static void FromModel(AppOrganizeUnitEntity entity, AppOrganizeUnitModel model) {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
-            Id = id;
+            entity.Id = id;
         }
         if (string.IsNullOrEmpty(model.ParentId)) {
-            ParentId = 0;
+            entity.ParentId = 0;
         }
         else if (long.TryParse(model.ParentId, out var parentId)) {
-            ParentId = parentId;
+            entity.ParentId = parentId;
         }
-        Name = model.Name;
-        Description = model.Description;
-        Sequence = model.Sequence;
-        Level = model.Level;
-        Expand = model.Expand;
+        entity.Name = model.Name;
+        entity.Description = model.Description;
+        entity.Sequence = model.Sequence;
+        entity.Level = model.Level;
+        entity.Expand = model.Expand;
     }
 
-    public virtual StringIdNameEntity ToIdName() {
+    public static StringIdNameEntity ToIdName(AppOrganizeUnitEntity entity) {
         return new StringIdNameEntity {
-            Id = Id.ToString(),
-            Name = Name,
+            Id = entity.Id.ToString(),
+            Name = entity.Name,
         };
     }
 

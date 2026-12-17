@@ -6,26 +6,26 @@ namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppJsonDataEntity {
 
-    public virtual AppJsonDataModel ToModel() {
+    public static AppJsonDataModel ToModel(AppJsonDataEntity entity) {
         return new AppJsonDataModel {
-            Id = Id.ToString(),
-            Value = Value,
-            BusinessId = BusinessId.ToString(),
-            Name = Name,
-            UpdatedAt = UpdatedAt,
+            Id = entity.Id.ToString(),
+            Value = entity.Value,
+            BusinessId = entity.BusinessId.ToString(),
+            Name = entity.Name,
+            UpdatedAt = entity.UpdatedAt,
         };
     }
 
-    public virtual void FromModel(AppJsonDataModel model) {
+    public static void FromModel(AppJsonDataEntity entity, AppJsonDataModel model) {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
-            Id = id;
+            entity.Id = id;
         }
-        Value = model.Value;
+        entity.Value = model.Value;
         if (!string.IsNullOrEmpty(model.BusinessId) && long.TryParse(model.BusinessId, out var businessId)) {
-            BusinessId = businessId;
+            entity.BusinessId = businessId;
         }
-        Name = model.Name;
-        UpdatedAt = model.UpdatedAt;
+        entity.Name = model.Name;
+        entity.UpdatedAt = model.UpdatedAt;
     }
 
 }

@@ -38,7 +38,7 @@ public partial class AppAuditLogRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppAuditLogModel> {
             Total = total,
-            Data = data.Select(x => x.ToModel()).ToList(),
+            Data = data.Select(AppAuditLogEntity.ToModel).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -46,16 +46,16 @@ public partial class AppAuditLogRepository(
 
     public async Task<AppAuditLogModel> SaveAsync(AppAuditLogModel model, CancellationToken token = default) {
         var entity = new AppAuditLogEntity();
-        entity.FromModel(model);
+        AppAuditLogEntity.FromModel(entity, model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
-        return entity.ToModel();
+        return AppAuditLogEntity.ToModel(entity);
     }
 
     public async Task<AppAuditLogModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppAuditLogEntity>(id, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppAuditLogEntity.ToModel(entity);
     }
 
     public async Task<PaginatedResponseModel<AppAuditLogTrafficStatModel>> StatTrafficAsync(DateTime startDate, DateTime endDate, CancellationToken token = default) {

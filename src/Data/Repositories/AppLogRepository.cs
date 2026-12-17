@@ -43,7 +43,7 @@ public partial class AppLogRepository(
             .ToListAsync(token);
         return new PaginatedResponseModel<AppLogModel> {
             Total = total,
-            Data = data.Select(x => x.ToModel()).ToList(),
+            Data = data.Select(AppLogEntity.ToModel).ToList(),
             Skip = model.Skip,
             Take = model.Take
         };
@@ -51,6 +51,6 @@ public partial class AppLogRepository(
 
     public async Task<AppLogModel?> GetByIdAsync(long id, CancellationToken token = default) {
         var entity = await session.GetAsync<AppLogEntity>(id, token);
-        return entity?.ToModel();
+        return entity == null ? null : AppLogEntity.ToModel(entity);
     }
 }

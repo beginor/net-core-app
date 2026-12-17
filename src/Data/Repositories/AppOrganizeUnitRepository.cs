@@ -53,7 +53,7 @@ public partial class AppOrganizeUnitRepository(
         ";
         var models = await conn.QueryAsync<AppOrganizeUnitEntity>(sql, new { unitId });
         var result = new PaginatedResponseModel<AppOrganizeUnitModel> {
-            Data = models.Select(x => x.ToModel()).ToList()
+            Data = models.Select(AppOrganizeUnitEntity.ToModel).ToList()
         };
         return result;
     }
@@ -77,7 +77,7 @@ public partial class AppOrganizeUnitRepository(
         if (!canView) {
             throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {id}");
         }
-        return entity.ToModel();
+        return AppOrganizeUnitEntity.ToModel(entity);
     }
 
     public async Task DeleteAsync(
@@ -117,7 +117,7 @@ public partial class AppOrganizeUnitRepository(
         }
         // Map to entity;
         var entity = new AppOrganizeUnitEntity();
-        entity.FromModel(model);
+        AppOrganizeUnitEntity.FromModel(entity, model);
         var tx = session.BeginTransaction();
         try {
             var creator = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
@@ -135,7 +135,7 @@ public partial class AppOrganizeUnitRepository(
             await session.FlushAsync(token);
             session.Clear();
             await tx.CommitAsync(token);
-            return entity.ToModel();
+            return AppOrganizeUnitEntity.ToModel(entity);
         }
         catch (Exception) {
             await tx.RollbackAsync(token);
@@ -167,7 +167,7 @@ public partial class AppOrganizeUnitRepository(
         try {
             var oldParentId = entity.ParentId;
             var oldCode = entity.Code;
-            entity.FromModel(model);
+            AppOrganizeUnitEntity.FromModel(entity, model);
             entity.Id = id;
             var updater = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
             entity.Updater = updater;
@@ -190,7 +190,7 @@ public partial class AppOrganizeUnitRepository(
             await session.FlushAsync(token);
             session.Clear();
             await trans.CommitAsync(token);
-            return entity.ToModel();
+            return AppOrganizeUnitEntity.ToModel(entity);
         }
         catch (Exception) {
             await trans.RollbackAsync(token);
@@ -203,7 +203,7 @@ public partial class AppOrganizeUnitRepository(
         CancellationToken token = default
     ) {
         var entities = await QueryUnitPathAsync(unitId, token);
-        return entities.Select(x => x.ToModel()).ToList();
+        return entities.Select(AppOrganizeUnitEntity.ToModel).ToList();
     }
 
     public async Task<bool> CanViewOrganizeUnitAsync(
