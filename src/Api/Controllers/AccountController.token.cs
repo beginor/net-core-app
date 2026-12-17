@@ -114,7 +114,7 @@ partial class AccountController {
     /// <summary>获取用户的角色和权限</summary>
     [HttpGet("roles-and-privileges")]
     [Authorize]
-    public async Task<ActionResult> GetRolesAndPrivileges(CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<Dictionary<string, object>>>> GetRolesAndPrivileges(CancellationToken token = default) {
         var userId = User.GetUserId();
         var user = await userMgr.FindByIdAsync(userId!);
         if (user == null) {
@@ -145,6 +145,6 @@ partial class AccountController {
             ["roles"] = rolesWithPrivileges,
             ["privileges"] = userPrivileges
         };
-        return Ok(result);
+        return new ResponseModel<Dictionary<string, object>> { Data = result };
     }
 }
