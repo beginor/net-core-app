@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
+FROM mcr.microsoft.com/dotnet/runtime-deps:11.0
 ENV ASPNETCORE_PATHBASE=/net-core-app \
     ASPNETCORE_URLS=http://+:5050 \
     TZ=Asia/Shanghai \
