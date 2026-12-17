@@ -46,5 +46,5 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 数据库命名规范（`snake_case`、复数表名、`id` 主键、外键格式等）详见 [`database/CLAUDE.md`](database/CLAUDE.md)。
 
 ### C#
-- 类名使用 PascalCase（如 `UserController`、`OrderItem`）；
+- 类名使用 PascalCase（如 `UsersController`、`AppUserEntity`）；
 - 控制器路由前缀与表名保持一致，使用复数形式，用中划线代替下划线（如 `/users`、`/order-items`）；

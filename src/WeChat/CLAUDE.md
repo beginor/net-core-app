@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 本目录是微信相关功能模块，当前实现的是微信小程序登录授权（`jscode2session`、手机号解密、绑定已有用户并返回临时令牌）。
 
-> ⚠️ 该模块当前**未启用**：`Startup.WeChat.cs` 中的 `ConfigureWeChatServices`/`ConfigureWeChat` 被注释，`Startup.Mvc.cs` 中 WeChat controller 程序集也未注册。启用需同时恢复这两处。
+> ⚠️ 该模块当前**未启用**：`Startup.cs` 中对 `ConfigureWeChatServices`/`ConfigureWeChat` 的调用被注释，`Startup.Mvc.cs` 中 WeChat controller 程序集也未注册。启用需同时恢复这两处。
 
 ## 目录结构
 
@@ -30,4 +30,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 微信相关缓存 key 在 `src/Common/CacheKeyFormat.cs`（如 `WeChatAuthAccessToken`、`WeChatAuthSession`）；新增缓存沿用此格式。
 - 微信登录标识常量在 `src/Common/Consts.cs`（`WeChatAuth`、`TmpToken`）。
 - 与主站用户体系通过 `UserManager` 的登录（login）关联，不新建用户表。
-- 恢复启用时：在 `Startup.WeChat.cs` 取消注释服务注册，并在 `Startup.Mvc.cs` 的 `ApplicationParts` 加入 WeChat controller 程序集。
+- 恢复启用时：在 `Startup.cs` 取消注释 `ConfigureWeChatServices`/`ConfigureWeChat` 调用，并在 `Startup.Mvc.cs` 的 `ApplicationParts` 加入 WeChat controller 程序集。

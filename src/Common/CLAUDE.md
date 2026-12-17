@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `attachment` → `AppAttachmentOptions`；
   - `captcha` → `CaptchaOptions`。
 - 选项类是简单 POCO，带默认值；`AddCommon` 启动时会按选项在 `ContentRootPath` 下创建 `cache`/`storage` 目录（不存在时）。
-- `JwtOption` 也在此定义，从 `jwt` section 绑定，供 `AccountController` 生成令牌。
+- `JwtOption` 也在此定义，由 `Startup.Authentication.cs` 从 `jwt` section 绑定，供 `AccountController` 生成令牌。
 
 ## 帮助类与扩展
 
@@ -21,12 +21,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 实体：`EntityHelper`（实体相关辅助）。
 - 验证码：`CaptchaGenerator` 实现 `ICaptchaGenerator`，`ValidateCodeAsync` 校验。
 - 安全：`SafeUrlEncoder` 对 URL 中的用户名/密码做编解码。
-- 扩展方法：`ClaimsPrincipalExtensions`（`GetUserId()` 等，控制器用来取登录用户 id）、`DistributedCacheExtensions`（用户声明缓存）。
+- 扩展方法：`ClaimsPrincipalExtensions`（`GetOrganizeUnitId()`、`GetOrganizeUnitCode()`、`GetUserName()`、`GetRoles()` 等；`GetUserId()` 来自 `Beginor.AppFx` 包，不在此定义）、`DistributedCacheExtensions`（`IDistributedCache` 的 JSON 序列化读写；用户声明缓存见 `src/Api/Authorization/DistributedCacheExtensions.cs`）。
 
 ## 常量与格式
 
 - `Consts`：全局常量（如临时令牌 query 键 `TmpToken`）。
-- `AppClaimTypes`：自定义声明类型（`Privilege`、`OrganizeUnitId`、`OrganizeUnitCode`）。
+- `AppClaimTypes`：自定义声明类型（`Privilege`、`OrganizeUnitId`、`OrganizeUnitCode`、`AppUserId`、`AppUserTokenId`、`AppUserTokenName`）。
 - `CacheKeyFormat`：分布式缓存 key 的格式化模板（如 `TmpToken`）。
 
 ## 开发约定

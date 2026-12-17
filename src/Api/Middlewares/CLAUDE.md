@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概览
 
-本目录包含 ASP.NET Core 中间件，处理全局异常、访问审计日志与 Referer 过滤。中间件在 `Startup.Middleware.cs` 中按顺序注册。
+本目录包含 ASP.NET Core 中间件，处理全局异常、访问审计日志与 Referer 过滤。`ExceptionMiddleware` 与 `AuditLogMiddleware` 在 `Startup.Middleware.cs` 中注册，`RefererFilteringMiddleware` 在 `Startup.Cors.cs` 中随 CORS 一起注册。
 
 ## 中间件清单
 
@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 批量（默认 128）通过 `ISessionFactory.OpenStatelessSession()` + Dapper `ExecuteAsync` 写入数据库，`EntityHelper.GenerateInsertSql` 生成插入 SQL；
   - 通过 `IActionSelector` + 路由模板匹配出 `ControllerActionDescriptor`，回填 `ControllerName`/`ActionName`；
   - 从 `X-Real-IP` 或连接远程地址取 IP。
-- `RefererFilteringMiddleware`：依据 CORS 策略的 `Origins` 校验 Referer，不匹配返回 400；提供扩展方法 `UseRefererFiltering`。当前未在 `ConfigureMiddleware` 中注册。
+- `RefererFilteringMiddleware`：依据 CORS 策略的 `Origins` 校验 Referer，不匹配返回 400；提供扩展方法 `UseRefererFiltering`，在 `Startup.Cors.cs` 的 `ConfigureCors` 中注册（仅当配置了 `cors` section 时）。
 
 ## 注册与顺序
 
@@ -28,7 +28,7 @@ app.UseMiddleware<AuditLogMiddleware>();    // 其后，记录请求审计
 
 ## 开发约定
 
-- 中间件用 primary constructor 注入依赖，对必需依赖做 `ArgumentNullException` 校验（参考现有写法）。
+- 中间件对必需依赖做 `ArgumentNullException` 校验；`ExceptionMiddleware` 用 primary constructor，其余中间件用传统构造函数（`RefererFilteringMiddleware` 还需监听 `IOptionsMonitor` 变更）。
 - 需要优雅关闭/取消的中间件继承 `Disposable`，在 `Dispose` 中取消后台任务（`cts.Cancel()`）。
 - 后台写入用 Channel + 批处理事务，避免逐条写库；新增全局横切逻辑优先考虑中间件而非控制器。
-- 新增中间件后在 `ConfigureMiddleware` 中按顺序 `app.UseMiddleware<...>()` 注册。
+- 新增全局中间件后在 `Startup.Middleware.cs` 的 `ConfigureMiddleware` 中按顺序 `app.UseMiddleware<...>()` 注册；与特定横切面（如 CORS）绑定的中间件放到对应的 `Startup.<Topic>.cs`。

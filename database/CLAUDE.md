@@ -12,7 +12,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 例外情况：
 
 - `000_aspnet_core_identity.sql` 中的数据表是 ASP.NET Core Identity 框架的固有限制（主键泛型默认 string）
-- `006_audit_logs.sql` 由于考虑日志很快、存在高并发的情况，所以直接采用 `bigint` 作为其主键
+- `001_app_users.sql`、`002_app_roles.sql` 通过外键关联 `aspnet_users` / `aspnet_roles`，主键沿用 `character varying(32)`
+- `006_audit_logs.sql` 由于考虑日志很快、存在高并发的情况，所以直接采用 `bigint` 作为其主键（`nextval('snow_flake_id_seq')`）
 
 # 数据库表设计原则
 
