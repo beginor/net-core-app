@@ -27,6 +27,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 返回约定
 
-- 查询返回 `ActionResult<T>` 或 `ActionResult<PaginatedResponseModel<T>>`；分页参数用 `Skip`/`Take`/`Total`。
-- 创建/更新成功返回模型本身；删除成功返回 `NoContent()` 并加 `[ProducesResponseType(204)]`。
+- 返回单个模型的 action 统一返回 `ActionResult<ResponseModel<T>>`（`ResponseModel<T>` 来自 `Beginor.AppFx.Core`，含 `Data`/`Message`），数据放在 `Data` 中；分页查询返回 `ActionResult<PaginatedResponseModel<T>>`（继承自 `ResponseModel<IList<T>>`），分页参数用 `Skip`/`Take`/`Total`。
+- 创建/更新成功返回 `ResponseModel<T>`；删除成功返回 `NoContent()` 并加 `[ProducesResponseType(204)]`。
 - 用 `[HttpGet]/[HttpPost]/[HttpPut]/[HttpDelete]` 显式指定动词与路由模板，id 路由约束用 `{id:long}`。

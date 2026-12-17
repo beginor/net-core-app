@@ -31,13 +31,13 @@ public class AppNavItemController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_nav_items.create")]
-    public async Task<ActionResult<AppNavItemModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppNavItemModel>>> Create(
         [FromBody]AppNavItemModel model,
         CancellationToken token = default
     ) {
         try {
             var result = await repository.SaveAsync(model, User, token);
-            return result;
+            return new ResponseModel<AppNavItemModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_nav_items.");
@@ -92,7 +92,7 @@ public class AppNavItemController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_nav_items.read_by_id")]
-    public async Task<ActionResult<AppNavItemModel>> GetById(
+    public async Task<ActionResult<ResponseModel<AppNavItemModel>>> GetById(
         long id,
         CancellationToken token = default
     ) {
@@ -101,7 +101,7 @@ public class AppNavItemController(
             if (result == null) {
                 return NotFound();
             }
-            return result;
+            return new ResponseModel<AppNavItemModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get app_nav_items by id {id}.");
@@ -117,7 +117,7 @@ public class AppNavItemController(
     /// <response code="500">服务器内部错误</response>
     [HttpPut("{id:long}")]
     [Authorize("app_nav_items.update")]
-    public async Task<ActionResult<AppNavItemModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppNavItemModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppNavItemModel model,
         CancellationToken token = default
@@ -129,7 +129,7 @@ public class AppNavItemController(
             }
             model.Id = id.ToString();
             var result = await repository.UpdateAsync(id, model, User, token);
-            return result;
+            return new ResponseModel<AppNavItemModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_nav_items by {id} with {model.ToJson()} .");

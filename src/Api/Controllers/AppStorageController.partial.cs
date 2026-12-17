@@ -18,7 +18,7 @@ partial class AppStorageController {
 
     [HttpGet("{alias}/browse")]
     [Authorize("app_storages.read_folder_content")]
-    public async Task<ActionResult<AppStorageBrowseModel>> GetFolderContent(
+    public async Task<ActionResult<ResponseModel<AppStorageBrowseModel>>> GetFolderContent(
         string alias,
         string path = "/",
         string filter = "*.*",
@@ -36,7 +36,7 @@ partial class AppStorageController {
             if (model == null) {
                 return NotFound();
             }
-            return Ok(model);
+            return new ResponseModel<AppStorageBrowseModel> { Data = model };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get folder content for {alias}:{path}, {filter} .", ex);

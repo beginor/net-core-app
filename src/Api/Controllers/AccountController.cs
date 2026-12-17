@@ -53,7 +53,7 @@ public partial class AccountController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("")]
     [ResponseCache(NoStore = true, Duration = 0)]
-    public async Task<ActionResult<AccountInfoModel>> GetInfo(CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AccountInfoModel>>> GetInfo(CancellationToken token = default) {
         try {
             var userId = string.Empty;
             if (Request.Query.TryGetValue(Consts.TmpToken, out var value)) {
@@ -76,7 +76,7 @@ public partial class AccountController(
             }
             identity ??= await CreateAnonymousIdentity(token);
             var info = await CreateAccountInfoModel(identity, token);
-            return info;
+            return new ResponseModel<AccountInfoModel> { Data = info };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get user account info.");
@@ -87,13 +87,13 @@ public partial class AccountController(
     [HttpGet("token")]
     [Authorize("account.get_info_by_token")]
     [ResponseCache(NoStore = true, Duration = 0)]
-    public async Task<ActionResult<AccountInfoModel>> GetInfoByToken(CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AccountInfoModel>>> GetInfoByToken(CancellationToken token = default) {
         var identity = User.Identity as ClaimsIdentity;
         if (identity == null) {
             var anonymousIdentity = await CreateAnonymousIdentity(token);
             var anonymousInfo = await CreateAccountInfoModel(anonymousIdentity, token);
             anonymousInfo.Token = CreateJwtToken(anonymousIdentity);
-            return anonymousInfo;
+            return new ResponseModel<AccountInfoModel> { Data = anonymousInfo };
         }
         // the token identity carries the owner user name in ClaimTypes.Name;
         var userEntity = await userMgr.FindByNameAsync(identity.Name!);
@@ -103,7 +103,7 @@ public partial class AccountController(
         var userIdentity = await CreateIdentityAsync(userEntity, token);
         var info = await CreateAccountInfoModel(userIdentity, token);
         info.Token = CreateJwtToken(userIdentity);
-        return info;
+        return new ResponseModel<AccountInfoModel> { Data = info };
     }
 
     /// <summary>用户登录</summary>

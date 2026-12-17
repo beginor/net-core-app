@@ -38,7 +38,7 @@ public class AppAttachmentController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_attachments.create")]
-    public async Task<ActionResult<AttachmentUploadResultModel>> Create(AttachmentUploadModel model, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AttachmentUploadResultModel>>> Create(AttachmentUploadModel model, CancellationToken token = default) {
         var result = new AttachmentUploadResultModel {
             FileName = model.FileName,
             Length = model.Length
@@ -83,7 +83,7 @@ public class AppAttachmentController(
                 await repository.SaveAsync(attachmentModel, fileInfo, User, thumbnail: null, token: token);
             }
             result.UploadedSize = fileInfo.Length;
-            return Ok(result);
+            return new ResponseModel<AttachmentUploadResultModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, "Can not save to attachments.");

@@ -57,7 +57,7 @@ public class AccountControllerTest : BaseTest<AccountController> {
         admin.GivenName = "管理员";
         Assert.That((await userMgr.UpdateAsync(admin)).Succeeded, Is.True);
 
-        var info = (await controller.GetInfo()).Value;
+        var info = (await controller.GetInfo()).Value?.Data;
         Assert.That(info, Is.Not.Null);
         Assert.That(info.UserName, Is.EqualTo("admin"));
         // profile claims are cached instead of written into the token,

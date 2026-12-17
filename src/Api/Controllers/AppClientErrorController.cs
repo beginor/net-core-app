@@ -31,7 +31,7 @@ public class AppClientErrorController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_client_errors.create")]
-    public async Task<ActionResult<AppClientErrorModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppClientErrorModel>>> Create(
         [FromBody]AppClientErrorModel model,
         CancellationToken token = default
     ) {
@@ -40,7 +40,7 @@ public class AppClientErrorController(
                 model.OccuredAt = model.OccuredAt.ToLocalTime();
             }
             var result = await repository.SaveAsync(model, token);
-            return result;
+            return new ResponseModel<AppClientErrorModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_client_errors.");
@@ -92,13 +92,13 @@ public class AppClientErrorController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_client_errors.read_by_id")]
-    public async Task<ActionResult<AppClientErrorModel>> GetById(long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppClientErrorModel>>> GetById(long id, CancellationToken token = default) {
         try {
             var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
-            return result;
+            return new ResponseModel<AppClientErrorModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get app_client_errors by id {id}.");
@@ -114,7 +114,7 @@ public class AppClientErrorController(
     /// <response code="500">服务器内部错误</response>
     [HttpPut("{id:long}")]
     [Authorize("app_client_errors.update")]
-    public async Task<ActionResult<AppClientErrorModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppClientErrorModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppClientErrorModel model,
         CancellationToken token = default
@@ -125,7 +125,7 @@ public class AppClientErrorController(
                 return NotFound();
             }
             var result = await repository.UpdateAsync(id, model, token);
-            return result;
+            return new ResponseModel<AppClientErrorModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_client_errors by id {id} with {model.ToJson()} .");

@@ -41,7 +41,7 @@ public class UsersController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_users.create")]
-    public async Task<ActionResult<AppUserModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppUserModel>>> Create(
         [FromBody]AppUserModel model,
         CancellationToken token = default
     ) {
@@ -64,8 +64,7 @@ public class UsersController(
                 .ToListAsync(token);
             await userMgr.AddToRolesAsync(user, defaultRoles);
             if (result.Succeeded) {
-                model = user.ToModel();
-                return model;
+                return new ResponseModel<AppUserModel> { Data = user.ToModel() };
             }
             return BadRequest(result.GetErrorsString());
         }
@@ -178,14 +177,14 @@ public class UsersController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_users.read_by_id")]
-    public async Task<ActionResult<AppUserModel>> GetById(long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppUserModel>>> GetById(long id, CancellationToken token = default) {
         try {
             var user = await userMgr.FindByIdAsync(id.ToString());
             if (user == null) {
                 return NotFound();
             }
             var model = user.ToModel();
-            return model;
+            return new ResponseModel<AppUserModel> { Data = model };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get user with id {id}");
@@ -200,7 +199,7 @@ public class UsersController(
     /// <response code="500">服务器内部错误</response>
     [HttpPut("{id:long}")]
     [Authorize("app_users.update")]
-    public async Task<ActionResult<AppUserModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppUserModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppUserModel model,
         CancellationToken token = default
@@ -217,8 +216,7 @@ public class UsersController(
             AppUserEntity.FromModel(user, model);
             var result = await userMgr.UpdateAsync(user);
             if (result.Succeeded) {
-                model = user.ToModel();
-                return model;
+                return new ResponseModel<AppUserModel> { Data = user.ToModel() };
             }
             return BadRequest(result.GetErrorsString());
         }
@@ -348,7 +346,7 @@ public class UsersController(
     /// <response code="500">服务器内部错误。</response>
     [HttpGet("{id:long}/roles")]
     [Authorize("app_users.read_user_roles")]
-    public async Task<ActionResult<IList<AppRoleModel>>> GetUserRoles(
+    public async Task<ActionResult<ResponseModel<IList<AppRoleModel>>>> GetUserRoles(
         long id,
         CancellationToken token = default
     ) {
@@ -362,7 +360,7 @@ public class UsersController(
                 .Where(r => roleNames.Contains(r.Name!))
                 .ToListAsync(token);
             var models = roles.Select(r => r.ToModel()).ToList();
-            return models;
+            return new ResponseModel<IList<AppRoleModel>> { Data = models };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get roles for user {id} .");

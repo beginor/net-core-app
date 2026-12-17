@@ -42,7 +42,7 @@ public class RolesController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_roles.create")]
-    public async Task<ActionResult<AppRoleModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppRoleModel>>> Create(
         [FromBody]AppRoleModel model,
         CancellationToken token = default
     ) {
@@ -54,8 +54,7 @@ public class RolesController(
             AppRoleEntity.FromModel(role, model);
             var result = await roleMgr.CreateAsync(role);
             if (result.Succeeded) {
-                model = role.ToModel();
-                return model;
+                return new ResponseModel<AppRoleModel> { Data = role.ToModel() };
             }
             return BadRequest(result.GetErrorsString());
         }
@@ -137,7 +136,7 @@ public class RolesController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_roles.read_by_id")]
-    public async Task<ActionResult<AppRoleModel>> GetById(
+    public async Task<ActionResult<ResponseModel<AppRoleModel>>> GetById(
         long id,
         CancellationToken token = default
     ) {
@@ -147,7 +146,7 @@ public class RolesController(
                 return NotFound();
             }
             var model = role.ToModel();
-            return model;
+            return new ResponseModel<AppRoleModel> { Data = model };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get role by id {id}");
@@ -162,7 +161,7 @@ public class RolesController(
     /// <response code="500">服务器内部错误</response>
     [HttpPut("{id:long}")]
     [Authorize("app_roles.update")]
-    public async Task<ActionResult<AppRoleModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppRoleModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppRoleModel model,
         CancellationToken token = default
@@ -175,8 +174,7 @@ public class RolesController(
             AppRoleEntity.FromModel(role, model);
             var result = await roleMgr.UpdateAsync(role);
             if (result.Succeeded) {
-                model = role.ToModel();
-                return model;
+                return new ResponseModel<AppRoleModel> { Data = role.ToModel() };
             }
             return BadRequest(result.GetErrorsString());
         }
@@ -192,7 +190,7 @@ public class RolesController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}/users")]
     [Authorize("app_roles.read_users_in_role")]
-    public async Task<ActionResult<IList<AppUserModel>>> GetUsersInRole(
+    public async Task<ActionResult<ResponseModel<IList<AppUserModel>>>> GetUsersInRole(
         long id,
         CancellationToken token = default
     ) {
@@ -203,7 +201,7 @@ public class RolesController(
             }
             var users = await userMgr.GetUsersInRoleAsync(role.Name!);
             var models = users.Select(u => u.ToModel()).ToList();
-            return models;
+            return new ResponseModel<IList<AppUserModel>> { Data = models };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get users in role {id}");
@@ -217,7 +215,7 @@ public class RolesController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}/privileges")]
     [Authorize("app_roles.read_role_privileges")]
-    public async Task<ActionResult<IList<string>>> GetPrivilegesInRole(
+    public async Task<ActionResult<ResponseModel<IList<string>>>> GetPrivilegesInRole(
         long id,
         CancellationToken token = default
     ) {
@@ -230,7 +228,7 @@ public class RolesController(
             var privileges = claims.Where(c => c.Type == AppClaimTypes.Privilege)
                 .Select(c => c.Value)
                 .ToList();
-            return privileges;
+            return new ResponseModel<IList<string>> { Data = privileges };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get privileges in role {id} .");

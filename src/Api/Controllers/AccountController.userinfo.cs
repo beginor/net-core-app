@@ -16,7 +16,7 @@ partial class AccountController {
     /// <summary>获取当前用户信息</summary>
     [HttpGet("user")] // GET /api/account/user
     [Authorize]
-    public async Task<ActionResult<AppUserModel>> GetUser(CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppUserModel>>> GetUser(CancellationToken token = default) {
         var userIdStr = User.GetUserId();
         if (userIdStr.IsNullOrEmpty()) {
             return Forbid();
@@ -30,7 +30,7 @@ partial class AccountController {
     /// <summary>更新当前用户信息</summary>
     [HttpPut("user")] // PUT /api/account/user;
     [Authorize]
-    public async Task<ActionResult<AppUserModel>> UpdateUser([FromBody]AppUserModel model, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppUserModel>>> UpdateUser([FromBody]AppUserModel model, CancellationToken token = default) {
         var userIdStr = User.GetUserId();
         if (userIdStr.IsNullOrEmpty()) {
             return Forbid();

@@ -50,13 +50,13 @@ public class AppUserTokenController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_user_tokens.create")]
-    public async Task<ActionResult<AppUserTokenModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppUserTokenModel>>> Create(
         [FromBody]AppUserTokenModel model,
         CancellationToken token = default
     ) {
         try {
             var result = await repository.SaveAsync(model, User, token);
-            return result;
+            return new ResponseModel<AppUserTokenModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_user_tokens.");
@@ -89,13 +89,13 @@ public class AppUserTokenController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_user_tokens.read_by_id")]
-    public async Task<ActionResult<AppUserTokenModel>> GetById(long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppUserTokenModel>>> GetById(long id, CancellationToken token = default) {
         try {
             var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
-            return result;
+            return new ResponseModel<AppUserTokenModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get app_user_tokens by id {id}.");
@@ -111,7 +111,7 @@ public class AppUserTokenController(
     /// <response code="500">服务器内部错误</response>
     [HttpPut("{id:long}")]
     [Authorize("app_user_tokens.update")]
-    public async Task<ActionResult<AppUserTokenModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppUserTokenModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppUserTokenModel model,
         CancellationToken token = default
@@ -122,7 +122,7 @@ public class AppUserTokenController(
                 return NotFound();
             }
             var result = await repository.UpdateAsync(id, model, token);
-            return result;
+            return new ResponseModel<AppUserTokenModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_user_tokens by id {id} with {model.ToJson()} .");

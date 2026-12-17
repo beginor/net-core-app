@@ -57,14 +57,14 @@ public class AppJsonDataController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_json_data.create")]
-    public async Task<ActionResult<AppJsonDataModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppJsonDataModel>>> Create(
         [FromBody]AppJsonDataModel model,
         CancellationToken token = default
     ) {
         try {
             model.UpdatedAt = DateTime.Now;
             var result = await repository.SaveAsync(model, token);
-            return result;
+            return new ResponseModel<AppJsonDataModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_json_data.");

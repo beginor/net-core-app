@@ -52,13 +52,13 @@ public partial class AppStorageController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_storages.create")]
-    public async Task<ActionResult<AppStorageModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppStorageModel>>> Create(
         [FromBody]AppStorageModel model,
         CancellationToken token = default
     ) {
         try {
             var result = await repository.SaveAsync(model, token);
-            return result;
+            return new ResponseModel<AppStorageModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_storages.");
@@ -91,13 +91,13 @@ public partial class AppStorageController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_storages.read_by_id")]
-    public async Task<ActionResult<AppStorageModel>> GetById(long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppStorageModel>>> GetById(long id, CancellationToken token = default) {
         try {
             var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
-            return result;
+            return new ResponseModel<AppStorageModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get app_storages by id {id}.");
@@ -113,7 +113,7 @@ public partial class AppStorageController(
     /// <response code="500">服务器内部错误</response>
     [HttpPut("{id:long}")]
     [Authorize("app_storages.update")]
-    public async Task<ActionResult<AppStorageModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppStorageModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppStorageModel model,
         CancellationToken token = default
@@ -124,7 +124,7 @@ public partial class AppStorageController(
                 return NotFound();
             }
             var result = await repository.UpdateAsync(id, model, token);
-            return result;
+            return new ResponseModel<AppStorageModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update app_storages by id {id} with {model.ToJson()} .");

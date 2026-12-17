@@ -36,13 +36,13 @@ partial class AccountController {
     /// <summary>获取指定的用户凭证</summary>
     [HttpGet("tokens/{id:long}")]
     [Authorize]
-    public async Task<ActionResult<AppUserTokenModel>> GetById([FromRoute]long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppUserTokenModel>>> GetById([FromRoute]long id, CancellationToken token = default) {
         try {
             var model = await userTokenRepo.GetTokenForUserAsync(id, User, token);
             if (model == null) {
                 return NotFound();
             }
-            return model;
+            return new ResponseModel<AppUserTokenModel> { Data = model };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get token {id} for user {User.Identity!.Name} .");
@@ -53,13 +53,13 @@ partial class AccountController {
     /// <summary>新建用户凭证</summary>
     [HttpPost("tokens")]
     [Authorize]
-    public async Task<ActionResult<AppUserTokenModel>> Save(
+    public async Task<ActionResult<ResponseModel<AppUserTokenModel>>> Save(
         [FromBody]AppUserTokenModel model,
         CancellationToken token = default
     ) {
         try {
             await userTokenRepo.SaveTokenForUserAsync(model, User, token);
-            return model;
+            return new ResponseModel<AppUserTokenModel> { Data = model };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save token {model.ToJson()} to for user {User.Identity!.Name} .");
@@ -70,7 +70,7 @@ partial class AccountController {
     /// <summary>更新用户凭证</summary>
     [HttpPut("tokens/{id:long}")]
     [Authorize]
-    public async Task<ActionResult<AppUserTokenModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppUserTokenModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppUserTokenModel model,
         CancellationToken token = default
@@ -81,7 +81,7 @@ partial class AccountController {
                 return NotFound();
             }
             await userTokenRepo.UpdateTokenForUserAsync(id, model, User, token);
-            return model;
+            return new ResponseModel<AppUserTokenModel> { Data = model };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not update token by id {id} with {model.ToJson()} for user {User.Identity!.Name} .");
@@ -107,8 +107,8 @@ partial class AccountController {
     /// <summary>生成新的凭证值</summary>
     [HttpPost("new-token-value")]
     [Authorize]
-    public ActionResult<string> NewTokenValue() {
-        return Guid.NewGuid().ToString("N");
+    public ActionResult<ResponseModel<string>> NewTokenValue() {
+        return new ResponseModel<string> { Data = Guid.NewGuid().ToString("N") };
     }
 
     /// <summary>获取用户的角色和权限</summary>

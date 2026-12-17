@@ -31,13 +31,13 @@ public class AppAuditLogController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_audit_logs.create")]
-    public async Task<ActionResult<AppAuditLogModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppAuditLogModel>>> Create(
         [FromBody]AppAuditLogModel model,
         CancellationToken token = default
     ) {
         try {
             var result = await repository.SaveAsync(model, token);
-            return result;
+            return new ResponseModel<AppAuditLogModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not save {model.ToJson()} to app_audit_logs.");
@@ -72,13 +72,13 @@ public class AppAuditLogController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_audit_logs.read_by_id")]
-    public async Task<ActionResult<AppAuditLogModel>> GetById(long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppAuditLogModel>>> GetById(long id, CancellationToken token = default) {
         try {
             var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
-            return result;
+            return new ResponseModel<AppAuditLogModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get app_audit_logs by id {id}.");

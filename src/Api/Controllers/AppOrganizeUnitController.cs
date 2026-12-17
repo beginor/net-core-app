@@ -52,13 +52,13 @@ public class AppOrganizeUnitController(
     /// <response code="500">服务器内部错误</response>
     [HttpPost("")]
     [Authorize("app_organize_units.create")]
-    public async Task<ActionResult<AppOrganizeUnitModel>> Create(
+    public async Task<ActionResult<ResponseModel<AppOrganizeUnitModel>>> Create(
         [FromBody]AppOrganizeUnitModel model,
         CancellationToken token = default
     ) {
         try {
             var result = await repository.SaveAsync(model, User, token);
-            return result;
+            return new ResponseModel<AppOrganizeUnitModel> { Data = result };
         }
         catch (InvalidOperationException ex) {
             logger.LogWarning(ex.GetOriginalMessage());
@@ -98,10 +98,10 @@ public class AppOrganizeUnitController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_organize_units.read_by_id")]
-    public async Task<ActionResult<AppOrganizeUnitModel>> GetById(long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppOrganizeUnitModel>>> GetById(long id, CancellationToken token = default) {
         try {
             var result = await repository.GetByIdAsync(id, User, token);
-            return result;
+            return new ResponseModel<AppOrganizeUnitModel> { Data = result };
         }
         catch (InvalidOperationException ex) {
             logger.LogWarning(ex.GetOriginalMessage());
@@ -119,14 +119,14 @@ public class AppOrganizeUnitController(
     /// <response code="500">服务器内部错误</response>
     [HttpPut("{id:long}")]
     [Authorize("app_organize_units.update")]
-    public async Task<ActionResult<AppOrganizeUnitModel>> Update(
+    public async Task<ActionResult<ResponseModel<AppOrganizeUnitModel>>> Update(
         [FromRoute]long id,
         [FromBody]AppOrganizeUnitModel model,
         CancellationToken token = default
     ) {
         try {
             var result = await repository.UpdateAsync(id, model, User, token);
-            return result;
+            return new ResponseModel<AppOrganizeUnitModel> { Data = result };
         }
         catch (InvalidOperationException ex) {
             logger.LogWarning(ex.GetOriginalMessage());

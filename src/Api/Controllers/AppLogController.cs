@@ -52,13 +52,13 @@ public class AppLogController(
     /// <response code="500">服务器内部错误</response>
     [HttpGet("{id:long}")]
     [Authorize("app_logs.read_by_id")]
-    public async Task<ActionResult<AppLogModel>> GetById(long id, CancellationToken token = default) {
+    public async Task<ActionResult<ResponseModel<AppLogModel>>> GetById(long id, CancellationToken token = default) {
         try {
             var result = await repository.GetByIdAsync(id, token);
             if (result == null) {
                 return NotFound();
             }
-            return result;
+            return new ResponseModel<AppLogModel> { Data = result };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not get app_logs by id {id}.");
