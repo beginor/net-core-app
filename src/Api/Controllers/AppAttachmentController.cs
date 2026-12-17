@@ -59,7 +59,13 @@ public class AppAttachmentController(
             var userTemp = repository.GetAttachmentTempDirectory(userId);
             var tmpPath = Path.Combine(userTemp, model.FileName);
             var fileInfo = new FileInfo(tmpPath);
-            await FileHelper.PartialSaveFile(model.Length, fileInfo, model.Offset, model.Content);
+            await FileHelper.PartialSaveFile(
+                model.Length,
+                fileInfo,
+                model.Offset,
+                model.Content,
+                token
+            );
             if (model.Length <= model.Offset + model.Content.Length) {
                 var contentType = "application/octet-stream";
                 if (contentTypeProvider.TryGetContentType(model.FileName, out var ct)) {

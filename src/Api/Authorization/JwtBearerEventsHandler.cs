@@ -18,7 +18,10 @@ public class JwtBearerEventsHandler {
         if (userId.IsNullOrEmpty()) {
             userId = "anonymous";
         }
-        var cachedClaims = await cache!.GetUserClaimsAsync(userId);
+        var cachedClaims = await cache!.GetUserClaimsAsync(
+            userId,
+            context.HttpContext.RequestAborted
+        );
         foreach (var claim in cachedClaims) {
             identity.AddClaim(claim);
         }

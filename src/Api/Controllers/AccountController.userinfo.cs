@@ -24,7 +24,7 @@ partial class AccountController {
         if (!long.TryParse(userIdStr, out var userId)) {
             return Forbid();
         }
-        return await usersCtrl.GetById(userId);
+        return await usersCtrl.GetById(userId, token);
     }
 
     /// <summary>更新当前用户信息</summary>
@@ -38,7 +38,7 @@ partial class AccountController {
         if (!long.TryParse(userIdStr, out var userId)) {
             return Forbid();
         }
-        return await usersCtrl.Update(userId, model);
+        return await usersCtrl.Update(userId, model, token);
     }
 
     /// <summary>修改当前账户密码</summary>

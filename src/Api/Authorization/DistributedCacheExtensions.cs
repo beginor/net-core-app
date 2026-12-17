@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Distributed;
 using Beginor.NetCoreApp.Common;
@@ -11,9 +12,13 @@ public static class DistributedCacheExtensions {
 
     public static async Task<Claim[]> GetUserClaimsAsync(
         this IDistributedCache cache,
-        string userId
+        string userId,
+        CancellationToken token = default
     ) {
-        var buffer = await cache.GetAsync(string.Format(CacheKeyFormat.UserClaims, userId));
+        var buffer = await cache.GetAsync(
+            string.Format(CacheKeyFormat.UserClaims, userId),
+            token
+        );
         if (buffer == null) {
             return Array.Empty<Claim>();
         }
@@ -31,7 +36,8 @@ public static class DistributedCacheExtensions {
         this IDistributedCache cache,
         string userId,
         Claim[] claims,
-        TimeSpan slidingExpiration
+        TimeSpan slidingExpiration,
+        CancellationToken token = default
     ) {
         await using var stream = new MemoryStream();
         var writer = new BinaryWriter(stream);
@@ -44,7 +50,8 @@ public static class DistributedCacheExtensions {
         await cache.SetAsync(
             string.Format(CacheKeyFormat.UserClaims, userId),
             buffer,
-            new DistributedCacheEntryOptions { SlidingExpiration = slidingExpiration }
+            new DistributedCacheEntryOptions { SlidingExpiration = slidingExpiration },
+            token
         );
     }
 }

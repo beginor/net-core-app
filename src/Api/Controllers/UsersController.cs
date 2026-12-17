@@ -61,7 +61,7 @@ public class UsersController(
             var defaultRoles = await roleMgr.Roles
                 .Where(r => r.IsDefault == true)
                 .Select(r => r.Name!)
-                .ToListAsync();
+                .ToListAsync(token);
             await userMgr.AddToRolesAsync(user, defaultRoles);
             if (result.Succeeded) {
                 model = user.ToModel();
@@ -360,7 +360,7 @@ public class UsersController(
             var roleNames = await userMgr.GetRolesAsync(user);
             var roles = await roleMgr.Roles
                 .Where(r => roleNames.Contains(r.Name!))
-                .ToListAsync();
+                .ToListAsync(token);
             var models = roles.Select(r => r.ToModel()).ToList();
             return models;
         }

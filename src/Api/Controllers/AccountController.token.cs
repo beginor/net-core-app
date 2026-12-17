@@ -123,7 +123,7 @@ partial class AccountController {
         var userRoleNames = await userMgr.GetRolesAsync(user);
         var userRoles = await roleMgr.Roles
             .Where(role => userRoleNames.Contains(role.Name!))
-            .ToListAsync();
+            .ToListAsync(token);
         var userPrivilegeNames = new List<string>();
         var rolesWithPrivileges = new List<AppRoleWithPrivilegesModel>();
         foreach (var role in userRoles) {

@@ -60,8 +60,8 @@ public partial class AccountController(
                 var tmpToken = value.ToString();
                 if (tmpToken.IsNotNullOrEmpty()) {
                     var key = string.Format(CacheKeyFormat.TmpToken, tmpToken);
-                    userId = await cache.GetStringAsync(key);
-                    await cache.RemoveAsync(key);
+                    userId = await cache.GetStringAsync(key, token);
+                    await cache.RemoveAsync(key, token);
                 }
             }
             if (userId.IsNullOrEmpty()) {
@@ -71,11 +71,11 @@ public partial class AccountController(
             if (userId.IsNotNullOrEmpty()) {
                 var user = await userMgr.FindByIdAsync(userId!);
                 if (user != null) {
-                    identity = await CreateIdentityAsync(user);
+                    identity = await CreateIdentityAsync(user, token);
                 }
             }
-            identity ??= await CreateAnonymousIdentity();
-            var info = await CreateAccountInfoModel(identity);
+            identity ??= await CreateAnonymousIdentity(token);
+            var info = await CreateAccountInfoModel(identity, token);
             return info;
         }
         catch (Exception ex) {
@@ -90,8 +90,8 @@ public partial class AccountController(
     public async Task<ActionResult<AccountInfoModel>> GetInfoByToken(CancellationToken token = default) {
         var identity = User.Identity as ClaimsIdentity;
         if (identity == null) {
-            var anonymousIdentity = await CreateAnonymousIdentity();
-            var anonymousInfo = await CreateAccountInfoModel(anonymousIdentity);
+            var anonymousIdentity = await CreateAnonymousIdentity(token);
+            var anonymousInfo = await CreateAccountInfoModel(anonymousIdentity, token);
             anonymousInfo.Token = CreateJwtToken(anonymousIdentity);
             return anonymousInfo;
         }
@@ -100,8 +100,8 @@ public partial class AccountController(
         if (userEntity == null) {
             return NotFound();
         }
-        var userIdentity = await CreateIdentityAsync(userEntity);
-        var info = await CreateAccountInfoModel(userIdentity);
+        var userIdentity = await CreateIdentityAsync(userEntity, token);
+        var info = await CreateAccountInfoModel(userIdentity, token);
         info.Token = CreateJwtToken(userIdentity);
         return info;
     }
@@ -118,7 +118,7 @@ public partial class AccountController(
         try {
             model.UserName = SafeUrlEncoder.Decode(model.UserName);
             model.Password = SafeUrlEncoder.Decode(model.Password);
-            var validCaptcha = await captcha.ValidateCodeAsync(model.Captcha);
+            var validCaptcha = await captcha.ValidateCodeAsync(model.Captcha, token);
             if (!validCaptcha) {
                 return BadRequest("验证码错误，请重试！");
             }
@@ -150,7 +150,7 @@ public partial class AccountController(
             user.LoginCount += 1;
             user.AccessFailedCount = 0;
             await userMgr.UpdateAsync(user);
-            var identity = await CreateIdentityAsync(user);
+            var identity = await CreateIdentityAsync(user, token);
             // create a jwt token;
             var result = CreateJwtToken(identity);
             return Ok(result);
@@ -161,12 +161,15 @@ public partial class AccountController(
         }
     }
 
-    private async Task<AccountInfoModel> CreateAccountInfoModel(ClaimsIdentity user) {
+    private async Task<AccountInfoModel> CreateAccountInfoModel(
+        ClaimsIdentity user,
+        CancellationToken token = default
+    ) {
         var info = new AccountInfoModel {
             Id = user.Claims.First(c => c.Type == ClaimTypes.NameIdentifier).Value,
             UserName = user.Claims.First(c => c.Type == ClaimTypes.Name).Value,
         };
-        var cachedClaims = await cache.GetUserClaimsAsync(info.Id);
+        var cachedClaims = await cache.GetUserClaimsAsync(info.Id, token);
         // profile claims are saved into cache, not into the token;
         var profileClaims = user.Claims.Concat(cachedClaims);
         info.Surname = profileClaims.FirstOrDefault(c => c.Type == ClaimTypes.Surname)?.Value;
@@ -200,7 +203,10 @@ public partial class AccountController(
         return jwtToken;
     }
 
-    private async Task<ClaimsIdentity> CreateIdentityAsync(AppUserEntity user) {
+    private async Task<ClaimsIdentity> CreateIdentityAsync(
+        AppUserEntity user,
+        CancellationToken token = default
+    ) {
         // create a identity;
         var identity = new ClaimsIdentity();
         identity.AddClaim(
@@ -239,12 +245,15 @@ public partial class AccountController(
         await cache.SetUserClaimsAsync(
             user.Id,
             claimsToCache.ToArray(),
-            jwt.Value.ExpireTimeSpan
+            jwt.Value.ExpireTimeSpan,
+            token
         );
         return identity;
     }
 
-    private async Task<ClaimsIdentity> CreateAnonymousIdentity() {
+    private async Task<ClaimsIdentity> CreateAnonymousIdentity(
+        CancellationToken token = default
+    ) {
         var identity = new ClaimsIdentity();
         identity.AddClaim(
             new Claim(ClaimTypes.NameIdentifier, string.Empty)
@@ -263,7 +272,7 @@ public partial class AccountController(
         // role as claim;
         var roles = await roleMgr.Roles
             .Where(r => r.IsAnonymous == true)
-            .ToListAsync();
+            .ToListAsync(token);
         // add role and role claims;
         if (roles != null) {
             foreach (var role in roles) {
@@ -277,7 +286,12 @@ public partial class AccountController(
                 }
             }
         }
-        await cache.SetUserClaimsAsync("anonymous", claimsToCache.ToArray(), jwt.Value.ExpireTimeSpan);
+        await cache.SetUserClaimsAsync(
+            "anonymous",
+            claimsToCache.ToArray(),
+            jwt.Value.ExpireTimeSpan,
+            token
+        );
         return identity;
     }
 }

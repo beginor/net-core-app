@@ -24,7 +24,7 @@ public class CaptchaController(
     [HttpGet("")]
     public async Task<ActionResult> Captcha(CancellationToken token = default) {
         try {
-            var result = await captcha.GenerateAsync();
+            var result = await captcha.GenerateAsync(token);
             return File(result.Image, result.ContentType);
         }
         catch (Exception ex) {

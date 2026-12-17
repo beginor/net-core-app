@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Distributed;
 using SkiaSharp;
@@ -10,10 +11,10 @@ using Beginor.AppFx.Core;
 namespace Beginor.NetCoreApp.Common;
 
 public interface ICaptchaGenerator {
-    Task<CaptchaResult> GenerateAsync();
+    Task<CaptchaResult> GenerateAsync(CancellationToken token = default);
     Task<string> GenerateCodeAsync();
     Task<byte[]> GenerateImageAsync(string code);
-    Task<bool> ValidateCodeAsync(string code);
+    Task<bool> ValidateCodeAsync(string code, CancellationToken token = default);
 }
 
 public class CaptchaGenerator(
@@ -23,7 +24,7 @@ public class CaptchaGenerator(
 
     private static readonly string allowedChars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ1234567890";
 
-    public async Task<CaptchaResult> GenerateAsync() {
+    public async Task<CaptchaResult> GenerateAsync(CancellationToken token = default) {
         var code = await GenerateCodeAsync();
         var key = string.Format(CacheKeyFormat.Captcha, code.ToLower());
         await cache.SetStringAsync(
@@ -31,7 +32,8 @@ public class CaptchaGenerator(
             code,
             new DistributedCacheEntryOptions {
                 AbsoluteExpirationRelativeToNow = options.Expiration
-            }
+            },
+            token
         );
         var data = await GenerateImageAsync(code);
         var captcha = new CaptchaResult {
@@ -62,14 +64,14 @@ public class CaptchaGenerator(
         return Task.FromResult(data);
     }
 
-    public async Task<bool> ValidateCodeAsync(string code) {
+    public async Task<bool> ValidateCodeAsync(string code, CancellationToken token = default) {
         var key = string.Format(CacheKeyFormat.Captcha, code.ToLower());
-        var cachedValue = await cache.GetStringAsync(key);
+        var cachedValue = await cache.GetStringAsync(key, token);
         if (string.IsNullOrEmpty(cachedValue)) {
             return false;
         }
         var isValid = code.EqualsOrdinalIgnoreCase(cachedValue);
-        await cache.RemoveAsync(key);
+        await cache.RemoveAsync(key, token);
         return isValid;
     }
 

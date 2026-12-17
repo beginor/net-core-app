@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using SkiaSharp;
@@ -140,14 +141,20 @@ public static class FileHelper {
         return thumbnail;
     }
 
-    public static async Task PartialSaveFile(long fileSize, FileInfo fileInfo, long offset, byte[] content) {
+    public static async Task PartialSaveFile(
+        long fileSize,
+        FileInfo fileInfo,
+        long offset,
+        byte[] content,
+        CancellationToken token = default
+    ) {
         if (offset == 0 && fileInfo.Exists) {
             fileInfo.Delete();
         }
         await using var stream = offset == 0 ? fileInfo.Create() : fileInfo.OpenWrite();
         stream.Seek(offset, SeekOrigin.Begin);
-        await stream.WriteAsync(content);
-        await stream.FlushAsync();
+        await stream.WriteAsync(content, token);
+        await stream.FlushAsync(token);
     }
 
 }
