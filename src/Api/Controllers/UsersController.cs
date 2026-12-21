@@ -57,16 +57,19 @@ public class UsersController(
             user = new AppUserEntity();
             AppUserEntity.FromModel(user, model);
             var result = await userMgr.CreateAsync(user);
+            if (!result.Succeeded) {
+                return BadRequest(result.GetErrorsString());
+            }
             // add default roles to new created user;
             var defaultRoles = await roleMgr.Roles
                 .Where(r => r.IsDefault == true)
                 .Select(r => r.Name!)
                 .ToListAsync(token);
-            await userMgr.AddToRolesAsync(user, defaultRoles);
-            if (result.Succeeded) {
-                return new ResponseModel<AppUserModel> { Data = user.ToModel() };
+            result = await userMgr.AddToRolesAsync(user, defaultRoles);
+            if (!result.Succeeded) {
+                return BadRequest(result.GetErrorsString());
             }
-            return BadRequest(result.GetErrorsString());
+            return new ResponseModel<AppUserModel> { Data = user.ToModel() };
         }
         catch (Exception ex) {
             logger.LogError(ex, $"Can not create user with {model.ToJson()}");
