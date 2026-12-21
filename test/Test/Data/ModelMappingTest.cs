@@ -28,8 +28,7 @@ public class ModelMappingTest {
         Assert.That(model.OrganizeUnit!.Id, Is.EqualTo("5"));
         Assert.That(model.OrganizeUnit.Name, Is.EqualTo("研发部"));
         // DisplayName on the entity is rebuilt from Surname + GivenName on the way back;
-        var entity = new AppUserEntity();
-        AppUserEntity.FromModel(entity, model);
+        var entity = AppUserEntity.FromModel(model);
         Assert.That(entity.Id, Is.EqualTo(user.Id));
         Assert.That(entity.UserName, Is.EqualTo(user.UserName));
         Assert.That(entity.DisplayName, Is.EqualTo("张三"));
@@ -69,8 +68,7 @@ public class ModelMappingTest {
         Assert.That(model.Description, Is.EqualTo(role.Description));
         Assert.That(model.IsDefault, Is.EqualTo(role.IsDefault));
         Assert.That(model.IsAnonymous, Is.EqualTo(role.IsAnonymous));
-        var entity = new AppRoleEntity();
-        AppRoleEntity.FromModel(entity, model);
+        var entity = AppRoleEntity.FromModel(model);
         Assert.That(entity.Id, Is.EqualTo(role.Id));
         Assert.That(entity.Name, Is.EqualTo(role.Name));
     }
@@ -104,8 +102,7 @@ public class ModelMappingTest {
         Assert.That(model.ParentId, Is.EqualTo("1"));
         Assert.That(model.Name, Is.EqualTo(entity.Name));
         Assert.That(model.Sequence, Is.EqualTo(entity.Sequence));
-        var back = new AppOrganizeUnitEntity();
-        AppOrganizeUnitEntity.FromModel(back, model);
+        var back = AppOrganizeUnitEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.ParentId, Is.EqualTo(entity.ParentId));
         Assert.That(back.Name, Is.EqualTo(entity.Name));
@@ -131,8 +128,7 @@ public class ModelMappingTest {
         Assert.That(model.BusinessId, Is.EqualTo("42"));
         Assert.That(model.Name, Is.EqualTo(entity.Name));
         Assert.That(model.UpdatedAt, Is.EqualTo(entity.UpdatedAt));
-        var back = new AppJsonDataEntity();
-        AppJsonDataEntity.FromModel(back, model);
+        var back = AppJsonDataEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.BusinessId, Is.EqualTo(entity.BusinessId));
         Assert.That(back.Name, Is.EqualTo(entity.Name));
@@ -156,8 +152,7 @@ public class ModelMappingTest {
         Assert.That(model.CreatorName, Is.EqualTo("管理员"));
         Assert.That(model.BusinessId, Is.EqualTo("88"));
         // Creator and CreatedAt are ignored on the way back;
-        var back = new AppAttachmentEntity();
-        AppAttachmentEntity.FromModel(back, model);
+        var back = AppAttachmentEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.ContentType, Is.EqualTo(entity.ContentType));
         Assert.That(back.FileName, Is.EqualTo(entity.FileName));
@@ -181,8 +176,7 @@ public class ModelMappingTest {
         Assert.That(model.Id, Is.EqualTo("11"));
         Assert.That(model.ParentId, Is.Null);
         Assert.That(model.Title, Is.EqualTo(entity.Title));
-        var back = new AppNavItemEntity();
-        AppNavItemEntity.FromModel(back, model);
+        var back = AppNavItemEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.ParentId, Is.Null);
         Assert.That(back.Title, Is.EqualTo(entity.Title));
@@ -203,8 +197,7 @@ public class ModelMappingTest {
         Assert.That(model.Module, Is.EqualTo(entity.Module));
         Assert.That(model.Name, Is.EqualTo(entity.Name));
         Assert.That(model.IsRequired, Is.EqualTo(entity.IsRequired));
-        var back = new AppPrivilegeEntity();
-        AppPrivilegeEntity.FromModel(back, model);
+        var back = AppPrivilegeEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.Module, Is.EqualTo(entity.Module));
         Assert.That(back.Name, Is.EqualTo(entity.Name));
@@ -227,8 +220,7 @@ public class ModelMappingTest {
         Assert.That(model.Ip, Is.EqualTo(entity.Ip));
         Assert.That(model.ResponseCode, Is.EqualTo(entity.ResponseCode));
         // Id is ignored on the way back;
-        var back = new AppAuditLogEntity();
-        AppAuditLogEntity.FromModel(back, model);
+        var back = AppAuditLogEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(default(long)));
         Assert.That(back.Ip, Is.EqualTo(entity.Ip));
         Assert.That(back.RequestPath, Is.EqualTo(entity.RequestPath));
@@ -248,8 +240,7 @@ public class ModelMappingTest {
         Assert.That(model.Id, Is.EqualTo("19"));
         Assert.That(model.UserAgent, Is.EqualTo(entity.UserAgent));
         // Id is ignored on the way back;
-        var back = new AppClientErrorEntity();
-        AppClientErrorEntity.FromModel(back, model);
+        var back = AppClientErrorEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(default(long)));
         Assert.That(back.UserAgent, Is.EqualTo(entity.UserAgent));
         Assert.That(back.Message, Is.EqualTo(entity.Message));
@@ -268,8 +259,7 @@ public class ModelMappingTest {
         Assert.That(model.Id, Is.EqualTo("21"));
         Assert.That(model.AliasName, Is.EqualTo(entity.AliasName));
         Assert.That(model.RootFolder, Is.EqualTo(entity.RootFolder));
-        var back = new AppStorageEntity();
-        AppStorageEntity.FromModel(back, model);
+        var back = AppStorageEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.AliasName, Is.EqualTo(entity.AliasName));
         Assert.That(back.Readonly, Is.EqualTo(entity.Readonly));
@@ -292,7 +282,7 @@ public class ModelMappingTest {
         Assert.That(model.Value, Is.EqualTo(entity.Value));
         // User is ignored on the way back;
         var back = new AppUserTokenEntity();
-        AppUserTokenEntity.FromModel(back, model);
+        back = AppUserTokenEntity.FromModel(model, back);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.Name, Is.EqualTo(entity.Name));
         Assert.That(back.User, Is.Null);

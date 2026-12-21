@@ -16,16 +16,18 @@ partial class AppJsonDataEntity {
         };
     }
 
-    public static void FromModel(AppJsonDataEntity entity, AppJsonDataModel model) {
-        if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
+    public static AppJsonDataEntity FromModel(AppJsonDataModel source, AppJsonDataEntity origin = null) {
+        var entity = origin ?? new AppJsonDataEntity();
+        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
-        entity.Value = model.Value;
-        if (!string.IsNullOrEmpty(model.BusinessId) && long.TryParse(model.BusinessId, out var businessId)) {
+        entity.Value = source.Value;
+        if (!string.IsNullOrEmpty(source.BusinessId) && long.TryParse(source.BusinessId, out var businessId)) {
             entity.BusinessId = businessId;
         }
-        entity.Name = model.Name;
-        entity.UpdatedAt = model.UpdatedAt;
+        entity.Name = source.Name;
+        // UpdatedAt is assigned by the caller;
+        return entity;
     }
 
 }

@@ -17,14 +17,16 @@ partial class AppRoleEntity {
         };
     }
 
-    public static void FromModel(AppRoleEntity entity, AppRoleModel model) {
-        if (!string.IsNullOrEmpty(model.Id)) {
-            entity.Id = model.Id;
+    public static AppRoleEntity FromModel(AppRoleModel source, AppRoleEntity origin = null) {
+        var entity = origin ?? new AppRoleEntity();
+        if (!string.IsNullOrEmpty(source.Id)) {
+            entity.Id = source.Id;
         }
-        entity.Name = model.Name;
-        entity.Description = model.Description;
-        entity.IsAnonymous = model.IsAnonymous;
-        entity.IsDefault = model.IsDefault;
+        entity.Name = source.Name;
+        entity.Description = source.Description;
+        entity.IsAnonymous = source.IsAnonymous;
+        entity.IsDefault = source.IsDefault;
+        return entity;
     }
 
     public virtual StringIdNameEntity ToIdName() {

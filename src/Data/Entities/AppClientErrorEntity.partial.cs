@@ -17,13 +17,15 @@ partial class AppClientErrorEntity {
         };
     }
 
-    public static void FromModel(AppClientErrorEntity entity, AppClientErrorModel model) {
+    public static AppClientErrorEntity FromModel(AppClientErrorModel source, AppClientErrorEntity origin = null) {
+        var entity = origin ?? new AppClientErrorEntity();
         // Id is ignored on the way back;
-        entity.UserName = model.UserName;
-        entity.OccuredAt = model.OccuredAt;
-        entity.UserAgent = model.UserAgent;
-        entity.Path = model.Path;
-        entity.Message = model.Message;
+        entity.UserName = source.UserName;
+        entity.OccuredAt = source.OccuredAt;
+        entity.UserAgent = source.UserAgent;
+        entity.Path = source.Path;
+        entity.Message = source.Message;
+        return entity;
     }
 
 }

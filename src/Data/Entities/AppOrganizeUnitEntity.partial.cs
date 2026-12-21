@@ -19,21 +19,23 @@ partial class AppOrganizeUnitEntity {
         };
     }
 
-    public static void FromModel(AppOrganizeUnitEntity entity, AppOrganizeUnitModel model) {
-        if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
+    public static AppOrganizeUnitEntity FromModel(AppOrganizeUnitModel source, AppOrganizeUnitEntity origin = null) {
+        var entity = origin ?? new AppOrganizeUnitEntity();
+        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
-        if (string.IsNullOrEmpty(model.ParentId)) {
+        if (string.IsNullOrEmpty(source.ParentId)) {
             entity.ParentId = 0;
         }
-        else if (long.TryParse(model.ParentId, out var parentId)) {
+        else if (long.TryParse(source.ParentId, out var parentId)) {
             entity.ParentId = parentId;
         }
-        entity.Name = model.Name;
-        entity.Description = model.Description;
-        entity.Sequence = model.Sequence;
-        entity.Level = model.Level;
-        entity.Expand = model.Expand;
+        entity.Name = source.Name;
+        entity.Description = source.Description;
+        entity.Sequence = source.Sequence;
+        entity.Level = source.Level;
+        entity.Expand = source.Expand;
+        return entity;
     }
 
     public virtual StringIdNameEntity ToIdName() {

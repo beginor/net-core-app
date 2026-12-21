@@ -63,8 +63,8 @@ public partial class AppJsonDataRepository(
         AppJsonDataModel model,
         CancellationToken token = default
     ) {
-        var entity = new AppJsonDataEntity();
-        AppJsonDataEntity.FromModel(entity, model);
+        var entity = AppJsonDataEntity.FromModel(model);
+        entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
@@ -82,8 +82,9 @@ public partial class AppJsonDataRepository(
         CancellationToken token = default
     ) {
         var entity = await session.LoadAsync<AppJsonDataEntity>(id, token);
-        AppJsonDataEntity.FromModel(entity, model);
+        entity = AppJsonDataEntity.FromModel(model, entity);
         entity.Id = id;
+        entity.UpdatedAt = DateTime.Now;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();

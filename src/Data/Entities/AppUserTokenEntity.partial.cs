@@ -19,18 +19,19 @@ partial class AppUserTokenEntity {
         };
     }
 
-    public static void FromModel(AppUserTokenEntity entity, AppUserTokenModel model) {
-        if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
+    public static AppUserTokenEntity FromModel(AppUserTokenModel source, AppUserTokenEntity origin = null) {
+        var entity = origin ?? new AppUserTokenEntity();
+        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
-        entity.Name = model.Name;
-        entity.Value = model.Value;
-        entity.Roles = model.Roles;
-        entity.Privileges = model.Privileges;
-        entity.Urls = model.Urls;
-        entity.ExpiresAt = model.ExpiresAt;
-        entity.UpdatedAt = model.UpdatedAt;
-        // User is assigned by the repository;
+        entity.Name = source.Name;
+        entity.Value = source.Value;
+        entity.Roles = source.Roles;
+        entity.Privileges = source.Privileges;
+        entity.Urls = source.Urls;
+        entity.ExpiresAt = source.ExpiresAt;
+        // User and UpdatedAt are assigned by the repository;
+        return entity;
     }
 
 }

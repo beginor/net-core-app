@@ -23,19 +23,21 @@ partial class AppAuditLogEntity {
         };
     }
 
-    public static void FromModel(AppAuditLogEntity entity, AppAuditLogModel model) {
+    public static AppAuditLogEntity FromModel(AppAuditLogModel source, AppAuditLogEntity origin = null) {
+        var entity = origin ?? new AppAuditLogEntity();
         // Id is ignored on the way back;
-        entity.Ip = model.Ip;
-        entity.HostName = model.HostName;
-        entity.RequestPath = model.RequestPath;
-        entity.RequestMethod = model.RequestMethod;
-        entity.UserName = model.UserName;
-        entity.StartAt = model.StartAt;
-        entity.Duration = model.Duration;
-        entity.ResponseCode = model.ResponseCode;
-        entity.ControllerName = model.ControllerName;
-        entity.ActionName = model.ActionName;
-        entity.Description = model.Description;
+        entity.Ip = source.Ip;
+        entity.HostName = source.HostName;
+        entity.RequestPath = source.RequestPath;
+        entity.RequestMethod = source.RequestMethod;
+        entity.UserName = source.UserName;
+        entity.StartAt = source.StartAt;
+        entity.Duration = source.Duration;
+        entity.ResponseCode = source.ResponseCode;
+        entity.ControllerName = source.ControllerName;
+        entity.ActionName = source.ActionName;
+        entity.Description = source.Description;
+        return entity;
     }
 
 }

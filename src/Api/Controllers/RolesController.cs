@@ -50,8 +50,7 @@ public class RolesController(
             if (await roleMgr.RoleExistsAsync(model.Name!)) {
                 return BadRequest($"Role already {model.Name} exists!");
             }
-            var role = new AppRoleEntity();
-            AppRoleEntity.FromModel(role, model);
+            var role = AppRoleEntity.FromModel(model);
             var result = await roleMgr.CreateAsync(role);
             if (result.Succeeded) {
                 return new ResponseModel<AppRoleModel> { Data = role.ToModel() };
@@ -171,7 +170,7 @@ public class RolesController(
             if (role == null) {
                 return NotFound();
             }
-            AppRoleEntity.FromModel(role, model);
+            role = AppRoleEntity.FromModel(model, role);
             var result = await roleMgr.UpdateAsync(role);
             if (result.Succeeded) {
                 return new ResponseModel<AppRoleModel> { Data = role.ToModel() };

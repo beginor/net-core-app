@@ -16,14 +16,16 @@ partial class AppPrivilegeEntity {
         };
     }
 
-    public static void FromModel(AppPrivilegeEntity entity, AppPrivilegeModel model) {
-        if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
+    public static AppPrivilegeEntity FromModel(AppPrivilegeModel source, AppPrivilegeEntity origin = null) {
+        var entity = origin ?? new AppPrivilegeEntity();
+        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
-        entity.Module = model.Module;
-        entity.Name = model.Name;
-        entity.Description = model.Description;
-        entity.IsRequired = model.IsRequired;
+        entity.Module = source.Module;
+        entity.Name = source.Name;
+        entity.Description = source.Description;
+        entity.IsRequired = source.IsRequired;
+        return entity;
     }
 
 }

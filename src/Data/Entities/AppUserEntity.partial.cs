@@ -30,31 +30,30 @@ partial class AppUserEntity {
         };
     }
 
-    public static void FromModel(AppUserEntity entity, AppUserModel model) {
-        if (!string.IsNullOrEmpty(model.Id)) {
-            entity.Id = model.Id;
+    public static AppUserEntity FromModel(AppUserModel source, AppUserEntity origin = null) {
+        var entity = origin ?? new AppUserEntity();
+        if (!string.IsNullOrEmpty(source.Id)) {
+            entity.Id = source.Id;
         }
-        entity.UserName = model.UserName;
-        entity.Email = model.Email;
-        entity.EmailConfirmed = model.EmailConfirmed;
-        entity.PhoneNumber = model.PhoneNumber;
-        entity.PhoneNumberConfirmed = model.PhoneNumberConfirmed;
-        entity.LockoutEnabled = model.LockoutEnabled;
-        entity.LockoutEnd = model.LockoutEnd;
-        entity.AccessFailedCount = model.AccessFailedCount;
-        entity.CreatedAt = model.CreatedAt;
-        entity.LastLogin = model.LastLogin;
-        entity.LoginCount = model.LoginCount;
-        entity.Surname = model.Surname;
-        entity.GivenName = model.GivenName;
-        entity.DateOfBirth = model.DateOfBirth;
-        entity.Gender = model.Gender;
-        entity.StreetAddress = model.StreetAddress;
-        entity.DisplayName = model.Surname + model.GivenName;
+        entity.UserName = source.UserName;
+        entity.Email = source.Email;
+        entity.EmailConfirmed = source.EmailConfirmed;
+        entity.PhoneNumber = source.PhoneNumber;
+        entity.PhoneNumberConfirmed = source.PhoneNumberConfirmed;
+        entity.LockoutEnabled = source.LockoutEnabled;
+        entity.LockoutEnd = source.LockoutEnd;
+        // CreatedAt, LastLogin, LoginCount and AccessFailedCount are managed by the database or Identity;
+        entity.Surname = source.Surname;
+        entity.GivenName = source.GivenName;
+        entity.DateOfBirth = source.DateOfBirth;
+        entity.Gender = source.Gender;
+        entity.StreetAddress = source.StreetAddress;
+        entity.DisplayName = source.Surname + source.GivenName;
         // Only replace OrganizeUnit when it actually changes, so a managed entity from the session is kept;
-        if (model.OrganizeUnit != null && (entity.OrganizeUnit == null || entity.OrganizeUnit.Id.ToString() != model.OrganizeUnit.Id)) {
-            entity.OrganizeUnit = AppOrganizeUnitEntity.FromIdName(model.OrganizeUnit);
+        if (source.OrganizeUnit != null && (entity.OrganizeUnit == null || entity.OrganizeUnit.Id.ToString() != source.OrganizeUnit.Id)) {
+            entity.OrganizeUnit = AppOrganizeUnitEntity.FromIdName(source.OrganizeUnit);
         }
+        return entity;
     }
 
     public virtual StringIdNameEntity ToIdName() {

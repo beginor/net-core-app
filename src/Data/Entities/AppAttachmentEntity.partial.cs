@@ -20,18 +20,20 @@ partial class AppAttachmentEntity {
         };
     }
 
-    public static void FromModel(AppAttachmentEntity entity, AppAttachmentModel model) {
-        if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
+    public static AppAttachmentEntity FromModel(AppAttachmentModel source, AppAttachmentEntity origin = null) {
+        var entity = origin ?? new AppAttachmentEntity();
+        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
-        entity.ContentType = model.ContentType;
-        entity.FileName = model.FileName;
-        entity.Length = model.Length;
-        if (!string.IsNullOrEmpty(model.BusinessId) && long.TryParse(model.BusinessId, out var businessId)) {
+        entity.ContentType = source.ContentType;
+        entity.FileName = source.FileName;
+        entity.Length = source.Length;
+        if (!string.IsNullOrEmpty(source.BusinessId) && long.TryParse(source.BusinessId, out var businessId)) {
             entity.BusinessId = businessId;
         }
-        entity.FilePath = model.FilePath;
+        entity.FilePath = source.FilePath;
         // Creator and CreatedAt are assigned by the repository;
+        return entity;
     }
 
 }

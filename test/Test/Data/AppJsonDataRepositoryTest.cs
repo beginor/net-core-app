@@ -58,8 +58,7 @@ public class AppJsonDataRepositoryTest : BaseTest<IAppJsonDataRepository> {
         var model = entity.ToModel();
         Assert.That(model, Is.Not.Null);
         Assert.That(model.Id, Is.EqualTo(entity.Id.ToString()));
-        entity = new AppJsonDataEntity();
-        AppJsonDataEntity.FromModel(entity, model);
+        entity = AppJsonDataEntity.FromModel(model);
         Assert.That(entity, Is.Not.Null);
         Assert.That(entity.Id, Is.EqualTo(long.Parse(model.Id)));
     }

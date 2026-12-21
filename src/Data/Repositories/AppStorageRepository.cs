@@ -132,8 +132,7 @@ public partial class AppStorageRepository(
     }
 
     public async Task<AppStorageModel> SaveAsync(AppStorageModel model, CancellationToken token = default) {
-        var entity = new AppStorageEntity();
-        AppStorageEntity.FromModel(entity, model);
+        var entity = AppStorageEntity.FromModel(model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
@@ -156,7 +155,7 @@ public partial class AppStorageRepository(
 
     public async Task<AppStorageModel> UpdateAsync(long id, AppStorageModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppStorageEntity>(id, token);
-        AppStorageEntity.FromModel(entity, model);
+        entity = AppStorageEntity.FromModel(model, entity);
         entity.Id = id;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);

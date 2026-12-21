@@ -90,8 +90,7 @@ public partial class AppUserTokenRepository(
     }
 
     public async Task SaveTokenForUserAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
-        var entity = new AppUserTokenEntity();
-        AppUserTokenEntity.FromModel(entity, model);
+        var entity = AppUserTokenEntity.FromModel(model);
         entity.User = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
@@ -115,7 +114,7 @@ public partial class AppUserTokenRepository(
             throw new Exception($"entity AppUserToken with id {id} is null");
         }
         await cache.RemoveAsync(entity.Value!, token);
-        AppUserTokenEntity.FromModel(entity, model);
+        entity = AppUserTokenEntity.FromModel(model, entity);
         entity.User = appUser;
         entity.UpdatedAt = DateTime.Now;
         await session.UpdateAsync(entity, token);
@@ -137,8 +136,7 @@ public partial class AppUserTokenRepository(
     }
 
     public async Task<AppUserTokenModel> SaveAsync(AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
-        var entity = new AppUserTokenEntity();
-        AppUserTokenEntity.FromModel(entity, model);
+        var entity = AppUserTokenEntity.FromModel(model);
         entity.User = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         entity.UpdatedAt = DateTime.Now;
         await session.SaveAsync(entity, token);
@@ -165,7 +163,7 @@ public partial class AppUserTokenRepository(
     public async Task<AppUserTokenModel> UpdateAsync(long id, AppUserTokenModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppUserTokenEntity>(id, token);
         var oldValue = entity.Value;
-        AppUserTokenEntity.FromModel(entity, model);
+        entity = AppUserTokenEntity.FromModel(model, entity);
         entity.Id = id;
         entity.UpdatedAt = DateTime.Now;
         // Remove the cache entry of the old token value before it is overwritten;

@@ -70,8 +70,7 @@ public partial class AppNavItemRepository(
         CancellationToken token = default
     ) {
         // Map to entity;
-        var entity = new AppNavItemEntity();
-        AppNavItemEntity.FromModel(entity, model);
+        var entity = AppNavItemEntity.FromModel(model);
         var appUser = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
         // Assign creator;
         entity.Creator = appUser;
@@ -103,7 +102,7 @@ public partial class AppNavItemRepository(
                 $"导航节点 {id} 不存在！"
             );
         }
-        AppNavItemEntity.FromModel(entity, model);
+        entity = AppNavItemEntity.FromModel(model, entity);
         entity.Id = id;
         entity.Updater = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
         entity.UpdatedAt = DateTime.Now;

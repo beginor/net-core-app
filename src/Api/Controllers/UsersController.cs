@@ -54,8 +54,7 @@ public class UsersController(
             if (user != null) {
                 return BadRequest($"User with {model.Email} exists!");
             }
-            user = new AppUserEntity();
-            AppUserEntity.FromModel(user, model);
+            user = AppUserEntity.FromModel(model);
             var result = await userMgr.CreateAsync(user);
             if (!result.Succeeded) {
                 return BadRequest(result.GetErrorsString());
@@ -216,7 +215,7 @@ public class UsersController(
                 var unitId = long.Parse(model.OrganizeUnit.Id!);
                 user.OrganizeUnit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
             }
-            AppUserEntity.FromModel(user, model);
+            user = AppUserEntity.FromModel(model, user);
             var result = await userMgr.UpdateAsync(user);
             if (result.Succeeded) {
                 return new ResponseModel<AppUserModel> { Data = user.ToModel() };

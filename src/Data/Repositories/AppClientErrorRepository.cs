@@ -35,8 +35,7 @@ public partial class AppClientErrorRepository(
     }
 
     public async Task<AppClientErrorModel> SaveAsync(AppClientErrorModel model, CancellationToken token = default) {
-        var entity = new AppClientErrorEntity();
-        AppClientErrorEntity.FromModel(entity, model);
+        var entity = AppClientErrorEntity.FromModel(model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();
@@ -59,7 +58,7 @@ public partial class AppClientErrorRepository(
 
     public async Task<AppClientErrorModel> UpdateAsync(long id, AppClientErrorModel model, CancellationToken token = default) {
         var entity = await session.LoadAsync<AppClientErrorEntity>(id, token);
-        AppClientErrorEntity.FromModel(entity, model);
+        entity = AppClientErrorEntity.FromModel(model, entity);
         entity.Id = id;
         await session.UpdateAsync(entity, token);
         await session.FlushAsync(token);

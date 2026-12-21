@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 常规仓储接口继承 `IDisposable`（`IIdentityRepository` 例外，不继承），不再继承 `IRepository<Model, long>`；基类曾提供的 CRUD（`SaveAsync`、`GetByIdAsync`、`UpdateAsync`、`DeleteAsync`、`ExistAsync` 等）在接口中按控制器实际用到的方法显式声明。
 - 接口方法签名以 Model 为入参/出参，不直接暴露 Entity，但特殊情况下可例外（如 `GetByBusinessIdAsync`、`GetEntityByIdAsync`）。
-- Entity 与 Model 的转换使用实体 partial 文件上的 `entity.ToModel()`（实例方法）与 `XxxEntity.FromModel(entity, model)`（静态方法）（见 `../Entities/CLAUDE.md`）。
+- Entity 与 Model 的转换使用实体 partial 文件上的 `entity.ToModel()`（实例方法）与 `XxxEntity.FromModel(source, origin = null)`（创建或更新并返回实体）（见 `../Entities/CLAUDE.md`）。
 - `SaveAsync` / `UpdateAsync` 返回映射后的 Model（`Task<Model>`），控制器用返回值作为响应，不再依赖 model 原地回填（`AppUserTokenRepository` 的 `SaveTokenForUserAsync` / `UpdateTokenForUserAsync` 仍回填 `Id`、`UpdatedAt`）。
 - 新增方法时遵循以下模式：
   - 按 id 读取用 `session.GetAsync`（返回 null 表示不存在），`session.LoadAsync` 返回代理，仅用于确定存在的实体（如 `UpdateAsync` 前已做存在性检查）。

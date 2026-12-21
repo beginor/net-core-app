@@ -45,8 +45,7 @@ public partial class AppAuditLogRepository(
     }
 
     public async Task<AppAuditLogModel> SaveAsync(AppAuditLogModel model, CancellationToken token = default) {
-        var entity = new AppAuditLogEntity();
-        AppAuditLogEntity.FromModel(entity, model);
+        var entity = AppAuditLogEntity.FromModel(model);
         await session.SaveAsync(entity, token);
         await session.FlushAsync(token);
         session.Clear();

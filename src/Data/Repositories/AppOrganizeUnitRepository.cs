@@ -116,8 +116,7 @@ public partial class AppOrganizeUnitRepository(
             throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {parentId}");
         }
         // Map to entity;
-        var entity = new AppOrganizeUnitEntity();
-        AppOrganizeUnitEntity.FromModel(entity, model);
+        var entity = AppOrganizeUnitEntity.FromModel(model);
         var tx = session.BeginTransaction();
         try {
             var creator = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
@@ -167,7 +166,7 @@ public partial class AppOrganizeUnitRepository(
         try {
             var oldParentId = entity.ParentId;
             var oldCode = entity.Code;
-            AppOrganizeUnitEntity.FromModel(entity, model);
+            entity = AppOrganizeUnitEntity.FromModel(model, entity);
             entity.Id = id;
             var updater = await session.LoadAsync<AppUserEntity>(user.GetUserId(), token);
             entity.Updater = updater;

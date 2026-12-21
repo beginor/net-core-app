@@ -22,21 +22,23 @@ partial class AppNavItemEntity {
         };
     }
 
-    public static void FromModel(AppNavItemEntity entity, AppNavItemModel model) {
-        if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
+    public static AppNavItemEntity FromModel(AppNavItemModel source, AppNavItemEntity origin = null) {
+        var entity = origin ?? new AppNavItemEntity();
+        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
-        entity.ParentId = long.TryParse(model.ParentId, out var parentId) ? parentId : null;
-        entity.Title = model.Title;
-        entity.Tooltip = model.Tooltip;
-        entity.Icon = model.Icon;
-        entity.Url = model.Url;
-        entity.Sequence = model.Sequence;
-        entity.Roles = model.Roles;
-        entity.Target = model.Target;
-        entity.FrameUrl = model.FrameUrl;
-        entity.IsHidden = model.IsHidden;
+        entity.ParentId = long.TryParse(source.ParentId, out var parentId) ? parentId : null;
+        entity.Title = source.Title;
+        entity.Tooltip = source.Tooltip;
+        entity.Icon = source.Icon;
+        entity.Url = source.Url;
+        entity.Sequence = source.Sequence;
+        entity.Roles = source.Roles;
+        entity.Target = source.Target;
+        entity.FrameUrl = source.FrameUrl;
+        entity.IsHidden = source.IsHidden;
         // Creator, CreatedAt, Updater, UpdatedAt, IsDeleted are assigned by the repository;
+        return entity;
     }
 
 }

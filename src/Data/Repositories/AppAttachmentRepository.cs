@@ -65,8 +65,7 @@ public partial class AppAttachmentRepository(
         Thumbnail? thumbnail = null,
         CancellationToken token = default
     ) {
-        var entity = new AppAttachmentEntity();
-        AppAttachmentEntity.FromModel(entity, model);
+        var entity = AppAttachmentEntity.FromModel(model);
         var isLocalTrans = false;
         var trans = session.GetCurrentTransaction();
         if (trans == null) {

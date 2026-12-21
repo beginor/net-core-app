@@ -16,14 +16,16 @@ partial class AppStorageEntity {
         };
     }
 
-    public static void FromModel(AppStorageEntity entity, AppStorageModel model) {
-        if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
+    public static AppStorageEntity FromModel(AppStorageModel source, AppStorageEntity origin = null) {
+        var entity = origin ?? new AppStorageEntity();
+        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
-        entity.AliasName = model.AliasName;
-        entity.RootFolder = model.RootFolder;
-        entity.Readonly = model.Readonly;
-        entity.Roles = model.Roles;
+        entity.AliasName = source.AliasName;
+        entity.RootFolder = source.RootFolder;
+        entity.Readonly = source.Readonly;
+        entity.Roles = source.Roles;
+        return entity;
     }
 
 }
