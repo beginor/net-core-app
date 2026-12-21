@@ -4,9 +4,11 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Identity;
 using Beginor.AspNetCore.Authentication.Token;
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Common;
+using Beginor.NetCoreApp.Data.Entities;
 using Beginor.NetCoreApp.Data.Repositories;
 
 namespace Beginor.NetCoreApp.Api.Authorization;
@@ -40,6 +42,22 @@ public class TokenEventsHandler {
                 context.Fail("Invalid referer!");
                 return;
             }
+        }
+        var userMgr = context.HttpContext.RequestServices
+            .GetRequiredService<UserManager<AppUserEntity>>();
+        var roleMgr = context.HttpContext.RequestServices
+            .GetRequiredService<RoleManager<AppRoleEntity>>();
+        var isAccessValid = await AppUserTokenAccessValidator.IsTokenAccessValidAsync(
+            token.User.Id,
+            token.Roles,
+            token.Privileges,
+            userMgr,
+            roleMgr,
+            context.HttpContext.RequestAborted
+        );
+        if (!isAccessValid) {
+            context.Fail("Token access is not allowed!");
+            return;
         }
         var claims = new List<Claim> {
             new (ClaimTypes.NameIdentifier, token.User.Id),

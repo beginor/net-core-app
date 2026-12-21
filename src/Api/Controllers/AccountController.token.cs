@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using NHibernate.Linq;
 using Beginor.AppFx.Api;
 using Beginor.AppFx.Core;
+using Beginor.NetCoreApp.Api.Authorization;
 using Beginor.NetCoreApp.Common;
 using Beginor.NetCoreApp.Models;
 
@@ -58,6 +59,9 @@ partial class AccountController {
         CancellationToken token = default
     ) {
         try {
+            if (!await IsTokenAccessValidAsync(model, token)) {
+                return Forbid();
+            }
             await userTokenRepo.SaveTokenForUserAsync(model, User, token);
             return new ResponseModel<AppUserTokenModel> { Data = model };
         }
@@ -80,6 +84,9 @@ partial class AccountController {
             if (!exists) {
                 return NotFound();
             }
+            if (!await IsTokenAccessValidAsync(model, token)) {
+                return Forbid();
+            }
             await userTokenRepo.UpdateTokenForUserAsync(id, model, User, token);
             return new ResponseModel<AppUserTokenModel> { Data = model };
         }
@@ -87,6 +94,20 @@ partial class AccountController {
             logger.LogError(ex, $"Can not update token by id {id} with {model.ToJson()} for user {User.Identity!.Name} .");
             return this.InternalServerError(ex);
         }
+    }
+
+    private async Task<bool> IsTokenAccessValidAsync(
+        AppUserTokenModel model,
+        CancellationToken token
+    ) {
+        return await AppUserTokenAccessValidator.IsTokenAccessValidAsync(
+            User.GetUserId()!,
+            model.Roles,
+            model.Privileges,
+            userMgr,
+            roleMgr,
+            token
+        );
     }
 
     /// <summary>删除用户凭证</summary>
