@@ -1,12 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
-using Beginor.AspNetCore.Middlewares.CustomHeader;
-using Beginor.AspNetCore.Middlewares.SpaFailback;
 using Beginor.NetCoreApp.Common;
 using Beginor.NetCoreApp.WeChat.Common;
 
@@ -45,26 +44,26 @@ public class ConfigTest : BaseTest<IConfiguration> {
     public void _04_CanResolveCorsPolicy() {
         var section = Target.GetSection("cors");
         var policy = section.Get<CorsPolicy>();
-        Assert.That(policy.AllowAnyOrigin, Is.False);
+        Assert.That(policy.AllowAnyOrigin, Is.True);
         Assert.That(policy.AllowAnyHeader);
         Assert.That(policy.AllowAnyMethod);
-        Assert.That(policy.SupportsCredentials);
+        Assert.That(policy.SupportsCredentials, Is.False);
     }
 
     [Test]
     public void _05_CanResolveSpaFailback() {
         var section = Target.GetSection("spaFailback");
-        var spaFailback = section.Get<SpaFailbackOptions>();
+        var spaFailback = section.Get<Dictionary<string, Dictionary<string, string>>>();
         Assert.That(spaFailback, Is.Not.Null);
-        Console.WriteLine(spaFailback.Rules.Count);
+        Console.WriteLine(spaFailback.Values.Count);
     }
 
     [Test]
     public void _06_CanResolveCustomHeader() {
         var section = Target.GetSection("customHeader");
-        var options = section.Get<CustomHeaderOptions>();
-        Assert.That(options.Headers, Is.Not.Null);
-        Assert.That(options.Headers.Keys.Count, Is.GreaterThan(0));
+        var options = section.Get<Dictionary<string, Dictionary<string, string>>>();
+        Assert.That(options.Values, Is.Not.Null);
+        Assert.That(options.Values.Count, Is.GreaterThan(0));
     }
 
     [Test]

@@ -21,7 +21,7 @@ public class AuthorizationPolicyProvider(
             .RequireClaim(AppClaimTypes.Privilege, policyName)
             .AddAuthenticationSchemes(
                 JwtBearerDefaults.AuthenticationScheme,
-                TokenOptions.DefaultSchemaName
+                TokenOptions.DefaultSchemeName
             );
         return builder.Build();
     }

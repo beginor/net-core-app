@@ -18,7 +18,7 @@
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="NHibernate" Version="5.7.1" />
     <PackageVersion Include="NHibernate.Mapping.Attributes" Version="5.1.0" />
-    <PackageVersion Include="NHibernate.AspNetCore.Identity" Version="11.0.0" />
+    <PackageVersion Include="NHibernate.AspNetCore.Identity" Version="11.0.1" />
     <PackageVersion Include="NHibernate.Extensions.Npgsql" Version="11.0.0" />
     <PackageVersion Include="NHibernate.Extensions.NetCore" Version="11.0.0" />
     <PackageVersion Include="Npgsql" Version="11.0.0" />
@@ -30,9 +30,9 @@
     <PackageVersion Include="Beginor.AppFx.Core" Version="11.0.0" />
     <PackageVersion Include="Beginor.AppFx.DependencyInjection" Version="11.0.0" />
     <PackageVersion Include="Beginor.AppFx.Logging.Log4net" Version="11.0.0" />
-    <PackageVersion Include="Beginor.AspNetCore.Authentication.Token" Version="11.0.0" />
-    <PackageVersion Include="Beginor.AspNetCore.Middlewares.CustomHeader" Version="11.0.0" />
-    <PackageVersion Include="Beginor.AspNetCore.Middlewares.GzipStatic" Version="11.0.0" />
-    <PackageVersion Include="Beginor.AspNetCore.Middlewares.SpaFailback" Version="11.0.0" />
+    <PackageVersion Include="Beginor.AspNetCore.Authentication.Token" Version="11.0.1" />
+    <PackageVersion Include="Beginor.AspNetCore.Middlewares.CustomHeader" Version="11.0.2" />
+    <PackageVersion Include="Beginor.AspNetCore.Middlewares.GzipStatic" Version="11.0.2" />
+    <PackageVersion Include="Beginor.AspNetCore.Middlewares.SpaFailback" Version="11.0.2" />
   </ItemGroup>
 </Project>
