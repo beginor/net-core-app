@@ -26,6 +26,7 @@ public class TokenEventsHandler {
         }
         if (token.User.LockoutEnabled && token.User.LockoutEnd > DateTimeOffset.Now) {
             context.Fail("User is locked out!");
+            return;
         }
         if (token.Urls is { Length: > 0 }) {
             var req = context.Request;
