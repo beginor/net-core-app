@@ -106,6 +106,7 @@ partial class AccountController {
             model.Privileges,
             userMgr,
             roleMgr,
+            cache,
             token
         );
     }

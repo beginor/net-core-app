@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
 using Beginor.AspNetCore.Authentication.Token;
@@ -47,12 +48,15 @@ public class TokenEventsHandler {
             .GetRequiredService<UserManager<AppUserEntity>>();
         var roleMgr = context.HttpContext.RequestServices
             .GetRequiredService<RoleManager<AppRoleEntity>>();
+        var cache = context.HttpContext.RequestServices
+            .GetRequiredService<IDistributedCache>();
         var isAccessValid = await AppUserTokenAccessValidator.IsTokenAccessValidAsync(
             token.User.Id,
             token.Roles,
             token.Privileges,
             userMgr,
             roleMgr,
+            cache,
             context.HttpContext.RequestAborted
         );
         if (!isAccessValid) {
