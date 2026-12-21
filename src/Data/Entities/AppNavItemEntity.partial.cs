@@ -24,7 +24,7 @@ partial class AppNavItemEntity {
 
     public static AppNavItemEntity FromModel(AppNavItemModel source, AppNavItemEntity origin = null) {
         var entity = origin ?? new AppNavItemEntity();
-        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
         entity.ParentId = long.TryParse(source.ParentId, out var parentId) ? parentId : null;

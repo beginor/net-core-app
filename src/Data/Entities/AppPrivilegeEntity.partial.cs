@@ -18,7 +18,7 @@ partial class AppPrivilegeEntity {
 
     public static AppPrivilegeEntity FromModel(AppPrivilegeModel source, AppPrivilegeEntity origin = null) {
         var entity = origin ?? new AppPrivilegeEntity();
-        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
         entity.Module = source.Module;

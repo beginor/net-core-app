@@ -281,11 +281,15 @@ public class ModelMappingTest {
         Assert.That(model.Name, Is.EqualTo(entity.Name));
         Assert.That(model.Value, Is.EqualTo(entity.Value));
         // User is ignored on the way back;
-        var back = new AppUserTokenEntity();
-        back = AppUserTokenEntity.FromModel(model, back);
+        var back = AppUserTokenEntity.FromModel(model);
         Assert.That(back.Id, Is.EqualTo(entity.Id));
         Assert.That(back.Name, Is.EqualTo(entity.Name));
         Assert.That(back.User, Is.Null);
+        // Id is kept from origin when updating;
+        var origin = new AppUserTokenEntity { Id = 99 };
+        var updated = AppUserTokenEntity.FromModel(model, origin);
+        Assert.That(updated.Id, Is.EqualTo(99));
+        Assert.That(updated.Name, Is.EqualTo(entity.Name));
     }
 
     [Test]

@@ -32,7 +32,7 @@ partial class AppUserEntity {
 
     public static AppUserEntity FromModel(AppUserModel source, AppUserEntity origin = null) {
         var entity = origin ?? new AppUserEntity();
-        if (!string.IsNullOrEmpty(source.Id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id)) {
             entity.Id = source.Id;
         }
         entity.UserName = source.UserName;

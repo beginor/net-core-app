@@ -21,7 +21,7 @@ partial class AppOrganizeUnitEntity {
 
     public static AppOrganizeUnitEntity FromModel(AppOrganizeUnitModel source, AppOrganizeUnitEntity origin = null) {
         var entity = origin ?? new AppOrganizeUnitEntity();
-        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
         if (string.IsNullOrEmpty(source.ParentId)) {

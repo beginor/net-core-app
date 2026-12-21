@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 每个实体对应一个 `XxxEntity.partial.cs` 文件，实体主类必须声明为 `partial`，partial 文件同样使用 `#nullable disable`。
 - 转换方法分两类：`ToModel()`、`ToIdName()` 是 `virtual` 实例方法（NHibernate 创建实体 proxy 时要求所有公共实例方法可重写，否则抛出 `InvalidProxyTypeException`）；`FromModel(source, origin = null)` 既可创建新实体也可更新已有实体，`origin` 为 `null` 时创建，否则更新并返回实体。`FromIdName(model)` 仅用于创建 ID-名称实体，没有对应的更新方法。需要 ID-名称对的实体提供 `ToIdName()` 与 `FromIdName(model)`（对应 `StringIdNameEntity`）；仅单向映射的实体（如 `AppLogEntity`）只实现 `ToModel()`。
-- Id 转换：Model 的 Id 是字符串，实体是 `long`。`ToModel()` 用 `ToString()`；`FromModel(source, origin = null)` 必须先判空再 `long.TryParse`，解析失败保持默认值，不要直接 `long.Parse`。
+- Id 转换：Model 的 Id 是字符串，实体是 `long`。`ToModel()` 用 `ToString()`；`FromModel(source, origin = null)` 仅在 `origin == null`（创建）时映射 Id，更新时保留原主键；映射前必须先判空再 `long.TryParse`，解析失败保持默认值，不要直接 `long.Parse`。
 - 由仓储或调用方赋值的字段（如 `Creator`、`CreatedAt`、`Updater`、`UpdatedAt`、`IsDeleted`、`User`、`Code`）不在 `FromModel(source, origin = null)` 中映射，并在方法内用注释说明。
 - 特殊派生字段（如 `AppUserEntity.DisplayName` 由 `Surname + GivenName` 拼成）在转换方法中手写，不依赖命名约定。
 - 新增或修改映射后，同步更新 `test/Test/Data/ModelMappingTest.cs` 中的对应断言。

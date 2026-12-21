@@ -19,7 +19,7 @@ partial class AppRoleEntity {
 
     public static AppRoleEntity FromModel(AppRoleModel source, AppRoleEntity origin = null) {
         var entity = origin ?? new AppRoleEntity();
-        if (!string.IsNullOrEmpty(source.Id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id)) {
             entity.Id = source.Id;
         }
         entity.Name = source.Name;

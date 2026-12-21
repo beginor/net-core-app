@@ -21,7 +21,7 @@ partial class AppUserTokenEntity {
 
     public static AppUserTokenEntity FromModel(AppUserTokenModel source, AppUserTokenEntity origin = null) {
         var entity = origin ?? new AppUserTokenEntity();
-        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
         entity.Name = source.Name;

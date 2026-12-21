@@ -18,7 +18,7 @@ partial class AppJsonDataEntity {
 
     public static AppJsonDataEntity FromModel(AppJsonDataModel source, AppJsonDataEntity origin = null) {
         var entity = origin ?? new AppJsonDataEntity();
-        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
         entity.Value = source.Value;

@@ -18,7 +18,7 @@ partial class AppStorageEntity {
 
     public static AppStorageEntity FromModel(AppStorageModel source, AppStorageEntity origin = null) {
         var entity = origin ?? new AppStorageEntity();
-        if (!string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
+        if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
         entity.AliasName = source.AliasName;
