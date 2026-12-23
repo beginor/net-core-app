@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppNavItemEntity {
@@ -22,7 +20,7 @@ partial class AppNavItemEntity {
         };
     }
 
-    public static AppNavItemEntity FromModel(AppNavItemModel source, AppNavItemEntity origin = null) {
+    public static AppNavItemEntity FromModel(AppNavItemModel source, AppNavItemEntity? origin = null) {
         var entity = origin ?? new AppNavItemEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;

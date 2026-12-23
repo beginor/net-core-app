@@ -3,8 +3,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Beginor.AppFx.Core;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Models;
 
 /// <summary>json 数据模型</summary>

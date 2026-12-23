@@ -127,7 +127,7 @@ public class UsersController(
                 return Forbid();
             }
             var userUnit = currUser.OrganizeUnit!;
-            var unitCode = userUnit.Code;
+            var unitCode = userUnit.Code ?? string.Empty;
             if (model.OrganizeUnitId.HasValue) {
                 var unitId = model.OrganizeUnitId.Value;
                 var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnit.Id, unitId, token);
@@ -135,9 +135,9 @@ public class UsersController(
                     return BadRequest($"Can not view organize unit {unitId}");
                 }
                 var unit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
-                unitCode = unit.Code;
+                unitCode = unit.Code ?? string.Empty;
             }
-            query = query.Where(u => u.OrganizeUnit.Code.StartsWith(unitCode));
+            query = query.Where(u => u.OrganizeUnit.Code!.StartsWith(unitCode));
             var total = query.LongCount();
             if (model.SortBy != null) {
                 var sortInfo = model.SortBy.Split(

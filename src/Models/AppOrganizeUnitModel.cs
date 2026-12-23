@@ -2,18 +2,17 @@
 using System.ComponentModel.DataAnnotations;
 using Beginor.AppFx.Core;
 
-#nullable disable
 namespace Beginor.NetCoreApp.Models;
 
 /// <summary>组织单元模型</summary>
 public partial class AppOrganizeUnitModel : StringEntity {
     /// <summary>上级组织单元 ID</summary>
-    public string ParentId { get; set; }
+    public string? ParentId { get; set; }
     /// <summary>组织单元名称</summary>
     [Required(ErrorMessage = "组织单元名称 必须填写！")]
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
     /// <summary>组织单元说明</summary>
-    public string Description { get; set; }
+    public string? Description { get; set; }
     /// <summary>组织机构排序</summary>
     [Required(ErrorMessage = "组织机构排序 必须填写！")]
     public float Sequence { get; set; }

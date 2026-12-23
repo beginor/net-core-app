@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppJsonDataEntity {
@@ -16,7 +14,7 @@ partial class AppJsonDataEntity {
         };
     }
 
-    public static AppJsonDataEntity FromModel(AppJsonDataModel source, AppJsonDataEntity origin = null) {
+    public static AppJsonDataEntity FromModel(AppJsonDataModel source, AppJsonDataEntity? origin = null) {
         var entity = origin ?? new AppJsonDataEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;

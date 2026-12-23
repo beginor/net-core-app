@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppAuditLogEntity {
@@ -23,7 +21,7 @@ partial class AppAuditLogEntity {
         };
     }
 
-    public static AppAuditLogEntity FromModel(AppAuditLogModel source, AppAuditLogEntity origin = null) {
+    public static AppAuditLogEntity FromModel(AppAuditLogModel source, AppAuditLogEntity? origin = null) {
         var entity = origin ?? new AppAuditLogEntity();
         // Id is ignored on the way back;
         entity.Ip = source.Ip;

@@ -8,7 +8,7 @@
 |------|------|----------|
 | 根 | `CLAUDE.md` | 常用命令、高层架构、数据库与配置、编辑约定、命名规范 |
 | 根 | `database/CLAUDE.md` | 数据库命名规范、表设计原则、SQL 文件编号规范、软删除约定 |
-| 数据层 | `src/Data/Entities/CLAUDE.md` | 实体开发约定：`#nullable disable`、`BaseEntity<long>`、`ManyToOne`、软删除 Where、PostgreSQL 数组映射 |
+| 数据层 | `src/Data/Entities/CLAUDE.md` | 实体开发约定：nullable 标注、`BaseEntity<long>`、`ManyToOne`、软删除 Where、PostgreSQL 数组映射 |
 | 数据层 | `src/Data/Repositories/CLAUDE.md` | 仓储接口与实现约定：`Disposable` 基类、事务、审计字段、软删除、Dapper 复杂查询 |
 | API 层 | `src/Api/Controllers/CLAUDE.md` | 控制器结构、partial 拆分、`[Authorize("权限名")]` 动态授权、`try/catch` 模式、`SafeUrlEncoder`、返回约定 |
 | API 层 | `src/Api/Authorization/CLAUDE.md` | `AuthorizationPolicyProvider` 动态策略、JWT + Token 双 scheme、声明类型常量、新增权限点无需改代码 |

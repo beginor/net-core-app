@@ -1,8 +1,6 @@
 using Beginor.AppFx.Core;
 using NHibernate.Mapping.Attributes;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 /// <summary>应用存储</summary>
@@ -15,11 +13,11 @@ public partial class AppStorageEntity : BaseEntity<long> {
 
     /// <summary>存储别名</summary>
     [Property(Name = "AliasName", Column = "alias_name", Type = "string", NotNull = true, Length = 32)]
-    public virtual string AliasName { get; set; }
+    public virtual string AliasName { get; set; } = null!;
 
     /// <summary>存储根路径</summary>
     [Property(Name = "RootFolder", Column = "root_folder", Type = "string", NotNull = true, Length = 128)]
-    public virtual string RootFolder { get; set; }
+    public virtual string RootFolder { get; set; } = null!;
 
     /// <summary>是否只读</summary>
     [Property(Name = "Readonly", Column = "readonly", Type = "bool", NotNull = true)]
@@ -27,5 +25,5 @@ public partial class AppStorageEntity : BaseEntity<long> {
 
     /// <summary>可访问此存储的角色</summary>
     [Property(Name = "Roles", Column = "roles", Type = "string[]", NotNull = false)]
-    public virtual string[] Roles { get; set; }
+    public virtual string[]? Roles { get; set; }
 }

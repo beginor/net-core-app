@@ -3,8 +3,6 @@ using System.Text.Json;
 using Beginor.AppFx.Core;
 using NHibernate.Mapping.Attributes;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 /// <summary>json 数据</summary>

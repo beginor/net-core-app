@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 开发约定
 
-- 所有模型文件以 `#nullable disable` 开头，保持与现有代码一致。
+- 项目已启用 nullable；非空引用类型属性用 `= string.Empty` / `= Array.Empty<T>()` 初始化，可空字段（如搜索条件、可选关联）显式声明为 `T?`。
 - 类与属性用中文 XML 文档注释（`/// <summary>`）说明用途。
 - 校验用 `System.ComponentModel.DataAnnotations` 特性（`[Required]`、`[Compare]` 等），`ErrorMessage` 用中文；校验由模型绑定/MVC 自动触发。
 - 命名约定：

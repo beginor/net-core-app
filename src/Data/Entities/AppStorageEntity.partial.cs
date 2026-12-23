@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppStorageEntity {
@@ -16,7 +14,7 @@ partial class AppStorageEntity {
         };
     }
 
-    public static AppStorageEntity FromModel(AppStorageModel source, AppStorageEntity origin = null) {
+    public static AppStorageEntity FromModel(AppStorageModel source, AppStorageEntity? origin = null) {
         var entity = origin ?? new AppStorageEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;

@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppAttachmentEntity {
@@ -11,8 +9,8 @@ partial class AppAttachmentEntity {
             Id = Id.ToString(),
             ContentType = ContentType,
             CreatedAt = CreatedAt,
-            CreatorId = Creator?.Id,
-            CreatorName = Creator?.DisplayName,
+            CreatorId = Creator.Id,
+            CreatorName = Creator.DisplayName,
             FileName = FileName,
             Length = Length,
             BusinessId = BusinessId.ToString(),
@@ -20,7 +18,7 @@ partial class AppAttachmentEntity {
         };
     }
 
-    public static AppAttachmentEntity FromModel(AppAttachmentModel source, AppAttachmentEntity origin = null) {
+    public static AppAttachmentEntity FromModel(AppAttachmentModel source, AppAttachmentEntity? origin = null) {
         var entity = origin ?? new AppAttachmentEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;

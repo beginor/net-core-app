@@ -2,8 +2,6 @@
 using NHibernate.Mapping.Attributes;
 using NHIdentityRole = NHibernate.AspNetCore.Identity.IdentityRole;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 [JoinedSubclass(0, Schema = "public", Table = "app_roles", ExtendsType = typeof(NHIdentityRole))]
@@ -11,7 +9,7 @@ namespace Beginor.NetCoreApp.Data.Entities;
 public partial class AppRoleEntity : NHIdentityRole {
 
     [Property(Column = "description", Type = "string", NotNull = false, Length = 256)]
-    public virtual string Description { get; set; }
+    public virtual string? Description { get; set; }
 
     [Property(Column = "is_default", Type = "bool", NotNull = true)]
     public virtual bool IsDefault { get; set; }

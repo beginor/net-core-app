@@ -2,8 +2,6 @@ using System;
 using Beginor.AppFx.Core;
 using NHibernate.Mapping.Attributes;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 /// <summary>审计日志</summary>
@@ -16,20 +14,20 @@ public partial class AppAuditLogEntity : BaseEntity<long> {
 
     /// <summary>客户端 IP 地址</summary>
     [Property(Name = "Ip", Column = "ip", Type = "string", NotNull = false, Length = 64)]
-    public virtual string Ip { get; set; }
+    public virtual string? Ip { get; set; }
     /// <summary>请求的主机名</summary>
     [Property(Name = "HostName", Column = "host_name", Type = "string", NotNull = false, Length = 32)]
-    public virtual string HostName { get; set; }
+    public virtual string? HostName { get; set; }
 
     /// <summary>请求路径</summary>
     [Property(Name = "RequestPath", Column = "request_path", Type = "string", NotNull = true, Length = 256)]
-    public virtual string RequestPath { get; set; }
+    public virtual string RequestPath { get; set; } = null!;
     /// <summary>请求方法</summary>
     [Property(Name = "RequestMethod", Column = "request_method", Type = "string", NotNull = true, Length = 8)]
-    public virtual string RequestMethod { get; set; }
+    public virtual string RequestMethod { get; set; } = null!;
     /// <summary>用户名</summary>
     [Property(Name = "UserName", Column = "user_name", Type = "string", NotNull = true, Length = 64)]
-    public virtual string UserName { get; set; }
+    public virtual string UserName { get; set; } = null!;
     /// <summary>开始时间</summary>
     [Property(Name = "StartAt", Column = "start_at", Type = "timestamp", NotNull = true)]
     public virtual DateTime StartAt { get; set; }
@@ -41,12 +39,12 @@ public partial class AppAuditLogEntity : BaseEntity<long> {
     public virtual int ResponseCode { get; set; }
     /// <summary>控制器名称</summary>
     [Property(Name = "ControllerName", Column = "controller_name", Type = "string", NotNull = false, Length = 64)]
-    public virtual string ControllerName { get; set; }
+    public virtual string? ControllerName { get; set; }
     /// <summary>动作名称</summary>
     [Property(Name = "ActionName", Column = "action_name", Type = "string", NotNull = false, Length = 64)]
-    public virtual string ActionName { get; set; }
+    public virtual string? ActionName { get; set; }
     /// <summary>描述</summary>
     [Property(Name = "Description", Column = "description", Type = "string", NotNull = false, Length = 256)]
-    public virtual string Description { get; set; }
+    public virtual string? Description { get; set; }
 
 }

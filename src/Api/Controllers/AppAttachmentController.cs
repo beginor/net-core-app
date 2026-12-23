@@ -141,6 +141,9 @@ public class AppAttachmentController(
             if (model == null) {
                 return NotFound();
             }
+            if (string.IsNullOrEmpty(model.FilePath)) {
+                return NotFound();
+            }
             var filePath = Path.Combine(repository.GetAttachmentStorageDirectory(), model.FilePath);
             if (!System.IO.File.Exists(filePath)) {
                 logger.LogError($"File {filePath} does not exist, please check storage!");

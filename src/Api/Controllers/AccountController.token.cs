@@ -152,9 +152,9 @@ partial class AccountController {
             userPrivilegeNames.AddRange(rolePrivilegeNames);
             rolesWithPrivileges.Add(
                 new AppRoleWithPrivilegesModel {
-                    Id = role.Id,
-                    Name = role.Name,
-                    Description = role.Description,
+                    Id = role.Id ?? string.Empty,
+                    Name = role.Name ?? string.Empty,
+                    Description = role.Description ?? string.Empty,
                     Privileges = rolePrivilegeNames.ToArray()
                 }
             );

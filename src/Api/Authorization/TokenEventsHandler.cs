@@ -24,7 +24,7 @@ public class TokenEventsHandler(IUserTokenValidator userTokenValidator) {
             context.Fail("Token expires!");
             return;
         }
-        if (token.User.LockoutEnabled && token.User.LockoutEnd > DateTimeOffset.Now) {
+        if (token.User is { LockoutEnabled: true } && token.User.LockoutEnd > DateTimeOffset.Now) {
             context.Fail("User is locked out!");
             return;
         }

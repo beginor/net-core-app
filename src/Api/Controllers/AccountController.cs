@@ -219,7 +219,7 @@ public partial class AccountController(
         // save profile claims from user entity to cache;
         var claimsToCache = new List<Claim> {
             new (AppClaimTypes.OrganizeUnitId, user.OrganizeUnit.Id.ToString()),
-            new (AppClaimTypes.OrganizeUnitCode, user.OrganizeUnit.Code),
+            new (AppClaimTypes.OrganizeUnitCode, user.OrganizeUnit.Code ?? string.Empty),
             new (ClaimTypes.Surname, user.Surname ?? string.Empty),
             new (ClaimTypes.GivenName, user.GivenName ?? string.Empty),
             new (ClaimTypes.DateOfBirth, user.DateOfBirth ?? "1970-1-1"),

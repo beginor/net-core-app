@@ -85,7 +85,7 @@ public partial class AppUserTokenRepository(
     public async Task<AppUserTokenModel?> GetTokenForUserAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
         var userId = user.GetUserId();
         var entity = await session.Query<AppUserTokenEntity>()
-            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
+            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User.Id == userId, token);
         return entity == null ? null : entity.ToModel();
     }
 
@@ -103,13 +103,13 @@ public partial class AppUserTokenRepository(
     public async Task<bool> ExistsAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
         var userId = user.GetUserId();
         return await session.Query<AppUserTokenEntity>()
-            .AnyAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
+            .AnyAsync(tkn => tkn.Id == id && tkn.User.Id == userId, token);
     }
 
     public async Task UpdateTokenForUserAsync(long id, AppUserTokenModel model, ClaimsPrincipal user, CancellationToken token = default) {
         var appUser = await session.LoadAsync<AppUserEntity>(user.GetUserId()!, token);
         var entity = await session.Query<AppUserTokenEntity>()
-            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == appUser.Id, token);
+            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User.Id == appUser.Id, token);
         if (entity == null) {
             throw new Exception($"entity AppUserToken with id {id} is null");
         }
@@ -126,7 +126,7 @@ public partial class AppUserTokenRepository(
     public async Task DeleteTokenForUserAsync(long id, ClaimsPrincipal user, CancellationToken token = default) {
         var userId = user.GetUserId();
         var entity = await session.Query<AppUserTokenEntity>()
-            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User!.Id == userId, token);
+            .FirstOrDefaultAsync(tkn => tkn.Id == id && tkn.User.Id == userId, token);
         if (entity != null) {
             await cache.RemoveAsync(entity.Value!, token);
             await session.DeleteAsync(entity, token);

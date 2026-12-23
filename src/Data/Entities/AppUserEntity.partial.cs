@@ -1,8 +1,6 @@
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppUserEntity {
@@ -10,10 +8,10 @@ partial class AppUserEntity {
     public virtual AppUserModel ToModel() {
         return new AppUserModel {
             Id = Id,
-            UserName = UserName,
-            Email = Email,
+            UserName = UserName ?? string.Empty,
+            Email = Email ?? string.Empty,
             EmailConfirmed = EmailConfirmed,
-            PhoneNumber = PhoneNumber,
+            PhoneNumber = PhoneNumber ?? string.Empty,
             PhoneNumberConfirmed = PhoneNumberConfirmed,
             LockoutEnabled = LockoutEnabled,
             LockoutEnd = LockoutEnd,
@@ -30,7 +28,7 @@ partial class AppUserEntity {
         };
     }
 
-    public static AppUserEntity FromModel(AppUserModel source, AppUserEntity origin = null) {
+    public static AppUserEntity FromModel(AppUserModel source, AppUserEntity? origin = null) {
         var entity = origin ?? new AppUserEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id)) {
             entity.Id = source.Id;
@@ -65,7 +63,7 @@ partial class AppUserEntity {
 
     public static AppUserEntity FromIdName(StringIdNameEntity model) {
         var entity = new AppUserEntity {
-            Id = model.Id,
+            Id = model.Id ?? string.Empty,
             // UserName is ignored on the way back;
             DisplayName = model.Name,
         };

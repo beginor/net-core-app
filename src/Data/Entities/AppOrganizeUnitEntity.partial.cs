@@ -1,8 +1,6 @@
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppOrganizeUnitEntity {
@@ -10,7 +8,7 @@ partial class AppOrganizeUnitEntity {
     public virtual AppOrganizeUnitModel ToModel() {
         return new AppOrganizeUnitModel {
             Id = Id.ToString(),
-            ParentId = ParentId.ToString(),
+            ParentId = ParentId?.ToString(),
             Name = Name,
             Description = Description,
             Sequence = Sequence,
@@ -19,13 +17,13 @@ partial class AppOrganizeUnitEntity {
         };
     }
 
-    public static AppOrganizeUnitEntity FromModel(AppOrganizeUnitModel source, AppOrganizeUnitEntity origin = null) {
+    public static AppOrganizeUnitEntity FromModel(AppOrganizeUnitModel source, AppOrganizeUnitEntity? origin = null) {
         var entity = origin ?? new AppOrganizeUnitEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
         }
         if (string.IsNullOrEmpty(source.ParentId)) {
-            entity.ParentId = 0;
+            entity.ParentId = null;
         }
         else if (long.TryParse(source.ParentId, out var parentId)) {
             entity.ParentId = parentId;
@@ -50,7 +48,7 @@ partial class AppOrganizeUnitEntity {
         if (!string.IsNullOrEmpty(model.Id) && long.TryParse(model.Id, out var id)) {
             entity.Id = id;
         }
-        entity.Name = model.Name;
+        entity.Name = model.Name ?? string.Empty;
         return entity;
     }
 

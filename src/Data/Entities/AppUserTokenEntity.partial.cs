@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppUserTokenEntity {
@@ -19,7 +17,7 @@ partial class AppUserTokenEntity {
         };
     }
 
-    public static AppUserTokenEntity FromModel(AppUserTokenModel source, AppUserTokenEntity origin = null) {
+    public static AppUserTokenEntity FromModel(AppUserTokenModel source, AppUserTokenEntity? origin = null) {
         var entity = origin ?? new AppUserTokenEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;

@@ -1,8 +1,6 @@
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppRoleEntity {
@@ -10,14 +8,14 @@ partial class AppRoleEntity {
     public virtual AppRoleModel ToModel() {
         return new AppRoleModel {
             Id = Id,
-            Name = Name,
+            Name = Name ?? string.Empty,
             Description = Description,
             IsAnonymous = IsAnonymous,
             IsDefault = IsDefault,
         };
     }
 
-    public static AppRoleEntity FromModel(AppRoleModel source, AppRoleEntity origin = null) {
+    public static AppRoleEntity FromModel(AppRoleModel source, AppRoleEntity? origin = null) {
         var entity = origin ?? new AppRoleEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id)) {
             entity.Id = source.Id;
@@ -38,7 +36,7 @@ partial class AppRoleEntity {
 
     public static AppRoleEntity FromIdName(StringIdNameEntity model) {
         var entity = new AppRoleEntity {
-            Id = model.Id,
+            Id = model.Id ?? string.Empty,
             Name = model.Name,
         };
         return entity;

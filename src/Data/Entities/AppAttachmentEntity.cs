@@ -2,8 +2,6 @@ using System;
 using Beginor.AppFx.Core;
 using NHibernate.Mapping.Attributes;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 /// <summary>附件表</summary>
@@ -15,16 +13,16 @@ public partial class AppAttachmentEntity : BaseEntity<long> {
     public override long Id { get { return base.Id; } set { base.Id = value; } }
     /// <summary>内容类型（HTTP Content Type）</summary>
     [Property(Name = "ContentType", Column = "content_type", Type = "string", NotNull = true, Length = 64)]
-    public virtual string ContentType { get; set; }
+    public virtual string ContentType { get; set; } = null!;
     /// <summary>创建时间</summary>
     [Property(Name = "CreatedAt", Column = "created_at", Type = "timestamp", NotNull = true)]
     public virtual DateTime CreatedAt { get; set; }
     /// <summary>创建附件的用户</summary>
-    [ManyToOne(Name = "Creator", Column = "creator_id", ClassType = typeof(AppUserEntity), NotFound = NotFoundMode.Ignore)]
-    public virtual AppUserEntity Creator { get; set; }
+    [ManyToOne(Name = "Creator", Column = "creator_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Ignore)]
+    public virtual AppUserEntity Creator { get; set; } = null!;
     /// <summary>文件名</summary>
     [Property(Name = "FileName", Column = "file_name", Type = "string", NotNull = true, Length = 256)]
-    public virtual string FileName { get; set; }
+    public virtual string FileName { get; set; } = null!;
     /// <summary>附件大小</summary>
     [Property(Name = "Length", Column = "length", Type = "long", NotNull = true)]
     public virtual long Length { get; set; }
@@ -33,5 +31,5 @@ public partial class AppAttachmentEntity : BaseEntity<long> {
     public virtual long BusinessId { get; set; }
     /// <summary>文件路径</summary>
     [Property(Name = nameof(FilePath), Column = "file_path", Type = "string", NotNull = false, Length = 512)]
-    public virtual string FilePath { get; set; }
+    public virtual string? FilePath { get; set; }
 }

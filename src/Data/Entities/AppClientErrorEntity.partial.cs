@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppClientErrorEntity {
@@ -17,7 +15,7 @@ partial class AppClientErrorEntity {
         };
     }
 
-    public static AppClientErrorEntity FromModel(AppClientErrorModel source, AppClientErrorEntity origin = null) {
+    public static AppClientErrorEntity FromModel(AppClientErrorModel source, AppClientErrorEntity? origin = null) {
         var entity = origin ?? new AppClientErrorEntity();
         // Id is ignored on the way back;
         entity.UserName = source.UserName;

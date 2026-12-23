@@ -1,7 +1,5 @@
 using Beginor.NetCoreApp.Models;
 
-#nullable disable
-
 namespace Beginor.NetCoreApp.Data.Entities;
 
 partial class AppPrivilegeEntity {
@@ -16,7 +14,7 @@ partial class AppPrivilegeEntity {
         };
     }
 
-    public static AppPrivilegeEntity FromModel(AppPrivilegeModel source, AppPrivilegeEntity origin = null) {
+    public static AppPrivilegeEntity FromModel(AppPrivilegeModel source, AppPrivilegeEntity? origin = null) {
         var entity = origin ?? new AppPrivilegeEntity();
         if (origin == null && !string.IsNullOrEmpty(source.Id) && long.TryParse(source.Id, out var id)) {
             entity.Id = id;
