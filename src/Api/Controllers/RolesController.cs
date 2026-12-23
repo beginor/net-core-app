@@ -26,7 +26,8 @@ public class RolesController(
     RoleManager<AppRoleEntity> roleMgr,
     UserManager<AppUserEntity> userMgr,
     IIdentityRepository identityRepo,
-    IAppOrganizeUnitRepository orgUnitRepo
+    IAppOrganizeUnitRepository orgUnitRepo,
+    IAppPrivilegeRepository privilegeRepo
 ) : Controller {
 
     protected override void Dispose(bool disposing) {
@@ -237,6 +238,7 @@ public class RolesController(
 
     /// <summary>添加权限至角色</summary>
     /// <response code="200">添加成功。</response>
+    /// <response code="400">指定的权限在系统权限表中不存在</response>
     /// <response code="404">指定的角色不存在</response>
     /// <response code="500">服务器内部错误</response>
     [HttpPost("{id:long}/privileges/{privilege}")]
@@ -250,6 +252,12 @@ public class RolesController(
             var role = await roleMgr.FindByIdAsync(id.ToString());
             if (role == null) {
                 return NotFound();
+            }
+            // Validate against the system privilege catalog, not the current user's
+            // own roles/privileges: the UI offers the full system privilege list here.
+            var existing = await privilegeRepo.GetByNamesAsync([privilege], token);
+            if (existing.Count == 0) {
+                return BadRequest($"Privilege {privilege} does not exist!");
             }
             var claims = await roleMgr.GetClaimsAsync(role);
             if (!claims.Any(c => c.Type == AppClaimTypes.Privilege && c.Value == privilege)) {
