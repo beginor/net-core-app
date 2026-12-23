@@ -108,12 +108,26 @@ public partial class AppOrganizeUnitRepository(
         // Check parameters;
         Argument.NotNull(model, nameof(model));
         Argument.NotNull(user, nameof(user));
-        if (!long.TryParse(model.ParentId, out var parentId)) {
-            throw new InvalidOperationException($"Invalid parent organize unit id {model.ParentId}");
+        long? parentId = null;
+        if (!string.IsNullOrEmpty(model.ParentId)) {
+            if (!long.TryParse(model.ParentId, out var parsedParentId)) {
+                throw new InvalidOperationException($"Invalid parent organize unit id {model.ParentId}");
+            }
+            parentId = parsedParentId;
         }
-        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitId(), parentId, token);
-        if (!canView) {
-            throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {parentId}");
+        var userUnitId = user.GetOrganizeUnitId();
+        if (parentId.HasValue) {
+            var canView = await CanViewOrganizeUnitAsync(userUnitId, parentId.Value, token);
+            if (!canView) {
+                throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {parentId}");
+            }
+        }
+        else {
+            // Only users under a root unit can create a new root unit;
+            var userUnit = await session.GetAsync<AppOrganizeUnitEntity>(userUnitId, token);
+            if (userUnit == null || userUnit.ParentId != null) {
+                throw new InvalidOperationException($"User {user.GetUserName()} can not create root organize unit");
+            }
         }
         // Map to entity;
         var entity = AppOrganizeUnitEntity.FromModel(model);
@@ -174,7 +188,7 @@ public partial class AppOrganizeUnitRepository(
             await session.UpdateAsync(entity, token);
             if (entity.ParentId != oldParentId) {
                 var descendants = await session.Query<AppOrganizeUnitEntity>()
-                .Where(x => x.Code.StartsWith($"{oldCode}/"))
+                .Where(x => x.Code!.StartsWith($"{oldCode}/"))
                 .ToListAsync(cancellationToken: token);
                 entity.UpdatedAt = DateTime.Now;
                 entity.Code = await GenerateUnitCodeAsync(entity.Id, token);
