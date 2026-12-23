@@ -12,15 +12,16 @@ using Beginor.NetCoreApp.Data.Entities;
 
 namespace Beginor.NetCoreApp.Api.Authorization;
 
-public static class AppUserTokenAccessValidator {
+public class UserTokenValidator(
+    UserManager<AppUserEntity> userMgr,
+    RoleManager<AppRoleEntity> roleMgr,
+    IDistributedCache cache
+) : IUserTokenValidator {
 
-    public static async Task<bool> IsTokenAccessValidAsync(
+    public async Task<bool> IsTokenAccessValidAsync(
         string userId,
         IEnumerable<string>? roles,
         IEnumerable<string>? privileges,
-        UserManager<AppUserEntity> userMgr,
-        RoleManager<AppRoleEntity> roleMgr,
-        IDistributedCache cache,
         CancellationToken token = default
     ) {
         if (string.IsNullOrEmpty(userId)) {

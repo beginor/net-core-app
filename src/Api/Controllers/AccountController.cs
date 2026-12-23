@@ -33,6 +33,7 @@ public partial class AccountController(
     IOptionsSnapshot<JwtOption> jwt,
     IAppNavItemRepository navRepo,
     IDistributedCache cache,
+    IUserTokenValidator userTokenValidator,
     IAppUserTokenRepository userTokenRepo,
     UsersController usersCtrl,
     IAppPrivilegeRepository privilegeRepo,

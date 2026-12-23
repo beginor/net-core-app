@@ -16,6 +16,8 @@ partial class Startup {
     private void ConfigureAuthenticationServices(IServiceCollection services, IWebHostEnvironment env) {
         var section = config.GetSection("jwt");
         services.Configure<JwtOption>(section);
+        services.AddScoped<IUserTokenValidator, UserTokenValidator>();
+        services.AddScoped<TokenEventsHandler>();
         services.AddAuthentication(x => {
             x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -34,9 +36,10 @@ partial class Startup {
                 OnTokenValidated = handler.OnTokenValidated
             };
         }).AddToken(options => {
-            var handler = new TokenEventsHandler();
             options.Events = new TokenEvents {
-                OnTokenReceived = handler.OnTokenReceived
+                OnTokenReceived = context => context.HttpContext.RequestServices
+                    .GetRequiredService<TokenEventsHandler>()
+                    .OnTokenReceived(context)
             };
         });
         // authorization;

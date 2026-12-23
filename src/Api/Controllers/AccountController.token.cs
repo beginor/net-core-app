@@ -100,13 +100,10 @@ partial class AccountController {
         AppUserTokenModel model,
         CancellationToken token
     ) {
-        return await AppUserTokenAccessValidator.IsTokenAccessValidAsync(
+        return await userTokenValidator.IsTokenAccessValidAsync(
             User.GetUserId()!,
             model.Roles,
             model.Privileges,
-            userMgr,
-            roleMgr,
-            cache,
             token
         );
     }

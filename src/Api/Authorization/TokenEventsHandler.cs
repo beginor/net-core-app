@@ -3,18 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Identity;
 using Beginor.AspNetCore.Authentication.Token;
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Common;
-using Beginor.NetCoreApp.Data.Entities;
 using Beginor.NetCoreApp.Data.Repositories;
 
 namespace Beginor.NetCoreApp.Api.Authorization;
 
-public class TokenEventsHandler {
+public class TokenEventsHandler(IUserTokenValidator userTokenValidator) {
 
     public async Task OnTokenReceived(TokenReceivedContext context) {
         var repo = context.HttpContext.RequestServices.GetService<IAppUserTokenRepository>();
@@ -44,19 +41,10 @@ public class TokenEventsHandler {
                 return;
             }
         }
-        var userMgr = context.HttpContext.RequestServices
-            .GetRequiredService<UserManager<AppUserEntity>>();
-        var roleMgr = context.HttpContext.RequestServices
-            .GetRequiredService<RoleManager<AppRoleEntity>>();
-        var cache = context.HttpContext.RequestServices
-            .GetRequiredService<IDistributedCache>();
-        var isAccessValid = await AppUserTokenAccessValidator.IsTokenAccessValidAsync(
+        var isAccessValid = await userTokenValidator.IsTokenAccessValidAsync(
             token.User.Id,
             token.Roles,
             token.Privileges,
-            userMgr,
-            roleMgr,
-            cache,
             context.HttpContext.RequestAborted
         );
         if (!isAccessValid) {
