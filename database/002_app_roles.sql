@@ -6,8 +6,8 @@ CREATE TABLE IF NOT EXISTS public.app_roles
 (
     id character varying(32) COLLATE pg_catalog."default" NOT NULL,
     description character varying(256) COLLATE pg_catalog."default",
-    is_default boolean DEFAULT false,
-    is_anonymous boolean DEFAULT false,
+    is_default boolean NOT NULL DEFAULT false,
+    is_anonymous boolean NOT NULL DEFAULT false,
     CONSTRAINT pk_app_roles PRIMARY KEY (id),
     CONSTRAINT fk_aspnet_roles_id FOREIGN KEY (id)
         REFERENCES public.aspnet_roles (id) MATCH SIMPLE

@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS public.app_users
     id character varying(32) COLLATE pg_catalog."default" NOT NULL,
     created_at timestamp without time zone NOT NULL DEFAULT now(),
     last_login timestamp without time zone,
-    login_count integer DEFAULT 0,
+    login_count integer NOT NULL DEFAULT 0,
     organize_unit_id bigint NOT NULL DEFAULT 0,
     display_name character varying(64) COLLATE pg_catalog."default",
     surname character varying(32) COLLATE pg_catalog."default",
