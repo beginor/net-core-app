@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 项目已启用 nullable；实体属性按 `[Property(NotNull = ...)]` 标注：`NotNull = false` 的引用类型声明为 `T?`，`NotNull = true` 的引用类型声明为非空并初始化为 `= null!`（NHibernate 通过反射赋值），集合字段可空时声明为 `T[]?`。
 - 主键统一继承 `BaseEntity<long>` ，使用 `long` 类型，生成策略为 `trigger-identity`；身份相关实体（`AppUserEntity`、`AppRoleEntity`）例外，分别继承 `NHIdentityUser` / `NHIdentityRole`（`string` 主键，JoinedSubclass 映射）。
-- 关联字段使用 `ManyToOne` + `NotFound = NotFoundMode.Ignore`，避免关联数据缺失导致查询失败（`AppUserEntity.OrganizeUnit` 为必填关联，使用 `NotNull = true, Lazy = Laziness.False`）。
+- 关联字段使用 `ManyToOne`，默认 Lazy 加载；`NotNull = true` 的必填关联设置 `NotFound = NotFoundMode.Exception`，允许为空的关联使用 `NotFound = NotFoundMode.Ignore`。
 - 需要软删除的表在 `[Class]` 上设置 `Where = "is_deleted = false"`。
 - 数组类型字段（如 `Roles`、`Privileges`）映射为 PostgreSQL 数组，声明为 `Type = "string[]"`。
 

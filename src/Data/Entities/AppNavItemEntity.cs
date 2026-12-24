@@ -33,13 +33,13 @@ public partial class AppNavItemEntity : BaseEntity<long> {
     [Property(Name = "Sequence", Column = "sequence", Type = "float", NotNull = false)]
     public virtual float? Sequence { get; set; }
     /// <summary>创建者ID</summary>
-    [ManyToOne(Name = "Creator", Column = "creator_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Ignore)]
+    [ManyToOne(Name = "Creator", Column = "creator_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Exception)]
     public virtual AppUserEntity Creator { get; set; } = null!;
     /// <summary>创建时间</summary>
     [Property(Name = "CreatedAt", Column = "created_at", Type = "timestamp", NotNull = true)]
     public virtual DateTime CreatedAt { get; set; }
     /// <summary>更新者ID</summary>
-    [ManyToOne(Name = "Updater", Column = "updater_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Ignore)]
+    [ManyToOne(Name = "Updater", Column = "updater_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Exception)]
     public virtual AppUserEntity Updater { get; set; } = null!;
     /// <summary>更新时间</summary>
     [Property(Name = "UpdatedAt", Column = "updated_at", Type = "timestamp", NotNull = true)]

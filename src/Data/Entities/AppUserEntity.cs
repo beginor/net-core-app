@@ -18,7 +18,7 @@ public partial class AppUserEntity : NHIdentityUser {
     [Property(Column = "login_count", Type = "int", NotNull = true)]
     public virtual int LoginCount { get; set; }
 
-    [ManyToOne(Name = "OrganizeUnit", Column = "organize_unit_id", ClassType = typeof(AppOrganizeUnitEntity), NotNull = true, Lazy = Laziness.False)]
+    [ManyToOne(Name = "OrganizeUnit", Column = "organize_unit_id", ClassType = typeof(AppOrganizeUnitEntity), NotNull = true, NotFound = NotFoundMode.Exception)]
     public virtual AppOrganizeUnitEntity OrganizeUnit { get; set; } = null!;
 
     [Property(Name = nameof(DisplayName), Column = "display_name", Type = "string", NotNull = false, Length = 64)]

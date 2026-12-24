@@ -13,7 +13,7 @@ public partial class AppUserTokenEntity : BaseEntity<long> {
     public override long Id { get { return base.Id; } set { base.Id = value; } }
 
     /// <summary>用户id</summary>
-    [ManyToOne(Name = "User", Column = "user_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Ignore)]
+    [ManyToOne(Name = "User", Column = "user_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Exception)]
     public virtual AppUserEntity User { get; set; } = null!;
 
     /// <summary>凭证名称</summary>

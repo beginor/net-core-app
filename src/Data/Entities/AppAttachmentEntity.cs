@@ -18,7 +18,7 @@ public partial class AppAttachmentEntity : BaseEntity<long> {
     [Property(Name = "CreatedAt", Column = "created_at", Type = "timestamp", NotNull = true)]
     public virtual DateTime CreatedAt { get; set; }
     /// <summary>创建附件的用户</summary>
-    [ManyToOne(Name = "Creator", Column = "creator_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Ignore)]
+    [ManyToOne(Name = "Creator", Column = "creator_id", ClassType = typeof(AppUserEntity), NotNull = true, NotFound = NotFoundMode.Exception)]
     public virtual AppUserEntity Creator { get; set; } = null!;
     /// <summary>文件名</summary>
     [Property(Name = "FileName", Column = "file_name", Type = "string", NotNull = true, Length = 256)]
