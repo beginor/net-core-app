@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS public.app_audit_logs
     request_method character varying(8) COLLATE pg_catalog."default" NOT NULL,
     user_name character varying(64) COLLATE pg_catalog."default" NOT NULL,
     start_at timestamp without time zone NOT NULL,
-    duration double precision NOT NULL,
+    duration bigint NOT NULL,
     response_code integer NOT NULL,
     controller_name character varying(64) COLLATE pg_catalog."default",
     action_name character varying(64) COLLATE pg_catalog."default",
