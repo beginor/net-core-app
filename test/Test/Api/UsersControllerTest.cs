@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NUnit.Framework;
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Api.Controllers;
+using Beginor.NetCoreApp.Common;
 using Beginor.NetCoreApp.Models;
 
 namespace Beginor.NetCoreApp.Test.Api;
@@ -48,7 +50,15 @@ public class UsersControllerTest : BaseTest<UsersController> {
             createdModel.OrganizeUnits = new List<StringIdNameEntity> {
                 new StringIdNameEntity { Id = unitIds[0] }
             };
-            var updated = await Target.Update(long.Parse(userId), createdModel);
+            var principal = CreateTestPrincipal();
+            principal.AddIdentity(new ClaimsIdentity(new[] {
+                new Claim(AppClaimTypes.Privilege, "app_users.update")
+            }));
+            var controller = Target;
+            controller.ControllerContext = new ControllerContext {
+                HttpContext = new DefaultHttpContext { User = principal }
+            };
+            var updated = await controller.Update(long.Parse(userId), createdModel);
             var updatedModel = updated.Value?.Data;
             Assert.That(updatedModel?.OrganizeUnits, Has.Count.EqualTo(1));
             Assert.That(updatedModel!.OrganizeUnits![0].Id, Is.EqualTo(unitIds[0]));

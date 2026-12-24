@@ -54,23 +54,28 @@ public class UsersController(
             if (user != null) {
                 return BadRequest($"User with {model.Email} exists!");
             }
+            // validate organize units before creating the user;
+            if (!TryParseOrganizeUnitIds(model.OrganizeUnits, out var unitIds)) {
+                return BadRequest("Invalid organize unit id!");
+            }
+            var units = await orgUnitRepo.GetEntitiesByIdsAsync(unitIds, token);
+            if (units.Count != unitIds.Length) {
+                return BadRequest("Some organize units do not exist!");
+            }
             user = AppUserEntity.FromModel(model);
             var result = await userMgr.CreateAsync(user);
             if (!result.Succeeded) {
                 return BadRequest(result.GetErrorsString());
             }
             // assign organize units to new created user;
-            var unitIds = ParseOrganizeUnitIds(model.OrganizeUnits);
-            if (unitIds.Length > 0) {
-                var units = await orgUnitRepo.GetEntitiesByIdsAsync(unitIds, token);
-                if (units.Count != unitIds.Length) {
-                    return BadRequest("Some organize units do not exist!");
-                }
+            if (units.Count > 0) {
                 foreach (var unit in units) {
                     user.OrganizeUnits.Add(unit);
                 }
                 result = await userMgr.UpdateAsync(user);
                 if (!result.Succeeded) {
+                    // roll back the created user so a failed request leaves no partial user;
+                    await userMgr.DeleteAsync(user);
                     return BadRequest(result.GetErrorsString());
                 }
             }
@@ -152,6 +157,14 @@ public class UsersController(
                 unitIds = new[] { unitId };
             }
             var subtreeIds = await orgUnitRepo.QuerySubtreeIdsAsync(unitIds, token);
+            if (subtreeIds.Length == 0) {
+                return new PaginatedResponseModel<AppUserModel> {
+                    Skip = model.Skip,
+                    Take = model.Take,
+                    Total = 0,
+                    Data = new List<AppUserModel>()
+                };
+            }
             query = query.Where(u => u.OrganizeUnits.Any(ou => subtreeIds.Contains(ou.Id)));
             var total = query.LongCount();
             if (model.SortBy != null) {
@@ -226,8 +239,12 @@ public class UsersController(
             if (user == null) {
                 return NotFound();
             }
-            if (model.OrganizeUnits != null) {
-                var unitIds = ParseOrganizeUnitIds(model.OrganizeUnits);
+            // organize units can only be changed by callers with app_users.update privilege,
+            // so self-service updates via account/user can not escalate their own units;
+            if (model.OrganizeUnits != null && User?.HasClaim(AppClaimTypes.Privilege, "app_users.update") == true) {
+                if (!TryParseOrganizeUnitIds(model.OrganizeUnits, out var unitIds)) {
+                    return BadRequest("Invalid organize unit id!");
+                }
                 var units = await orgUnitRepo.GetEntitiesByIdsAsync(unitIds, token);
                 if (units.Count != unitIds.Length) {
                     return BadRequest("Some organize units do not exist!");
@@ -469,17 +486,22 @@ public class UsersController(
         }
     }
 
-    private static long[] ParseOrganizeUnitIds(IList<StringIdNameEntity>? organizeUnits) {
-        if (organizeUnits == null) {
-            return Array.Empty<long>();
-        }
-        var ids = new List<long>();
-        foreach (var item in organizeUnits) {
-            if (!string.IsNullOrEmpty(item.Id) && long.TryParse(item.Id, out var id)) {
-                ids.Add(id);
+    private static bool TryParseOrganizeUnitIds(
+        IList<StringIdNameEntity>? organizeUnits,
+        out long[] ids
+    ) {
+        var result = new List<long>();
+        if (organizeUnits != null) {
+            foreach (var item in organizeUnits) {
+                if (string.IsNullOrEmpty(item.Id) || !long.TryParse(item.Id, out var id)) {
+                    ids = Array.Empty<long>();
+                    return false;
+                }
+                result.Add(id);
             }
         }
-        return ids.Distinct().ToArray();
+        ids = result.Distinct().ToArray();
+        return true;
     }
 
 }
