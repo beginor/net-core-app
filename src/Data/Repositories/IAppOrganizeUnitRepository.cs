@@ -31,6 +31,12 @@ public partial interface IAppOrganizeUnitRepository : IDisposable {
 
     Task<bool> CanViewOrganizeUnitAsync(long userUnitId, long unitId, CancellationToken token = default);
 
+    Task<bool> CanViewOrganizeUnitAsync(IEnumerable<long> userUnitIds, long unitId, CancellationToken token = default);
+
+    Task<long[]> QuerySubtreeIdsAsync(IEnumerable<long> unitIds, CancellationToken token = default);
+
+    Task<IList<AppOrganizeUnitEntity>> GetEntitiesByIdsAsync(IEnumerable<long> unitIds, CancellationToken token = default);
+
     Task CheckOrganizeUnitAsync(AppOrganizeUnitEntity unit, ClaimsPrincipal user, CancellationToken token = default);
 
 }

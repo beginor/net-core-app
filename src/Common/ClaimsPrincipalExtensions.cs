@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using Beginor.AppFx.Core;
@@ -7,29 +8,26 @@ namespace Beginor.NetCoreApp.Common;
 
 public static class ClaimsPrincipalExtensions {
 
-    public static long GetOrganizeUnitId(this ClaimsPrincipal user) {
+    public static long[] GetOrganizeUnitIds(this ClaimsPrincipal user) {
         if (!user.Identity!.IsAuthenticated) {
             throw new InvalidOperationException("User is not authenticated!");
         }
-        var claim = user.FindFirst(AppClaimTypes.OrganizeUnitId);
-        if (claim == null) {
-            throw new InvalidOperationException("The principal does not have organize unit claim.");
+        var ids = new List<long>();
+        foreach (var claim in user.FindAll(AppClaimTypes.OrganizeUnitId)) {
+            if (long.TryParse(claim.Value, out var organizeUnitId)) {
+                ids.Add(organizeUnitId);
+            }
         }
-        if (long.TryParse(claim.Value, out var organizeUnitId)) {
-            return organizeUnitId;
-        }
-        throw new InvalidOperationException("The principal has invalid organize unit claim.");
+        return ids.ToArray();
     }
 
-    public static string GetOrganizeUnitCode(this ClaimsPrincipal user) {
+    public static string[] GetOrganizeUnitCodes(this ClaimsPrincipal user) {
         if (!user.Identity!.IsAuthenticated) {
             throw new InvalidOperationException("User is not authenticated!");
         }
-        var claim = user.FindFirst(AppClaimTypes.OrganizeUnitCode);
-        if (claim == null) {
-            throw new InvalidOperationException("The principal does not have organize unit claim.");
-        }
-        return claim.Value;
+        return user.FindAll(AppClaimTypes.OrganizeUnitCode)
+            .Select(c => c.Value)
+            .ToArray();
     }
 
     public static string GetUserName(this ClaimsPrincipal user) {
@@ -37,12 +35,6 @@ public static class ClaimsPrincipalExtensions {
             throw new InvalidOperationException("User is not authenticated!");
         }
         return user.Identity!.Name!;
-    }
-
-    public static (long id, string code) GetOrganizeUnitIdAndCode(this ClaimsPrincipal user) {
-        var id = user.GetOrganizeUnitId();
-        var code = user.GetOrganizeUnitCode();
-        return (id, code);
     }
 
     public static string[] GetRoles(this ClaimsPrincipal user) {

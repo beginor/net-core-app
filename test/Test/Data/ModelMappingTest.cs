@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using NUnit.Framework;
 using Beginor.AppFx.Core;
@@ -19,21 +20,26 @@ public class ModelMappingTest {
             DisplayName = "测试用户",
             Surname = "张",
             GivenName = "三",
-            OrganizeUnit = new AppOrganizeUnitEntity { Id = 5, Name = "研发部" },
+            OrganizeUnits = new List<AppOrganizeUnitEntity> {
+                new AppOrganizeUnitEntity { Id = 5, Name = "研发部" },
+                new AppOrganizeUnitEntity { Id = 6, Name = "测试部" },
+            },
         };
         var model = user.ToModel();
         Assert.That(model.Id, Is.EqualTo(user.Id));
         Assert.That(model.UserName, Is.EqualTo(user.UserName));
         Assert.That(model.Email, Is.EqualTo(user.Email));
-        Assert.That(model.OrganizeUnit!.Id, Is.EqualTo("5"));
-        Assert.That(model.OrganizeUnit.Name, Is.EqualTo("研发部"));
+        Assert.That(model.OrganizeUnits, Has.Count.EqualTo(2));
+        Assert.That(model.OrganizeUnits![0].Id, Is.EqualTo("5"));
+        Assert.That(model.OrganizeUnits[0].Name, Is.EqualTo("研发部"));
+        Assert.That(model.OrganizeUnits[1].Id, Is.EqualTo("6"));
         // DisplayName on the entity is rebuilt from Surname + GivenName on the way back;
         var entity = AppUserEntity.FromModel(model);
         Assert.That(entity.Id, Is.EqualTo(user.Id));
         Assert.That(entity.UserName, Is.EqualTo(user.UserName));
         Assert.That(entity.DisplayName, Is.EqualTo("张三"));
-        Assert.That(entity.OrganizeUnit!.Id, Is.EqualTo(5));
-        Assert.That(entity.OrganizeUnit.Name, Is.EqualTo("研发部"));
+        // OrganizeUnits is managed by the caller, so it is not mapped back;
+        Assert.That(entity.OrganizeUnits, Is.Empty);
     }
 
     [Test]

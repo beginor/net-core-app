@@ -34,7 +34,7 @@ public class AppRoleSearchModel : PaginatedRequestModel {
     public long? OrganizeUnitId { get; set; }
     /// <summary>组织单元编码</summary>
     [JsonIgnore]
-    public string? OrganizeUnitCode { get; set; }
+    public string[]? OrganizeUnitCodes { get; set; }
 }
 
 /// <summary>角色权限模型</summary>

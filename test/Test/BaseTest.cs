@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Claims;
@@ -113,12 +114,15 @@ public abstract class BaseTest {
         // using var session = factory.OpenSession();
         var user = session.Query<AppUserEntity>().First(x => x.UserName == userName);
 
-        var identity = new ClaimsIdentity(new [] {
+        var claims = new List<Claim> {
             new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Name, user.UserName!),
-            new Claim(AppClaimTypes.OrganizeUnitId, user.OrganizeUnit.Id.ToString()),
-            new Claim(AppClaimTypes.OrganizeUnitCode, user.OrganizeUnit.Code)
-        }, "TestAuth");
+            new Claim(ClaimTypes.Name, user.UserName!)
+        };
+        foreach (var unit in user.OrganizeUnits) {
+            claims.Add(new Claim(AppClaimTypes.OrganizeUnitId, unit.Id.ToString()));
+            claims.Add(new Claim(AppClaimTypes.OrganizeUnitCode, unit.Code ?? string.Empty));
+        }
+        var identity = new ClaimsIdentity(claims, "TestAuth");
 
         var principal = new ClaimsPrincipal(identity);
         return principal;

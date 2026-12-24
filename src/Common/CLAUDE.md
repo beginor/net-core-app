@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 实体：`EntityHelper`（实体相关辅助）。
 - 验证码：`CaptchaGenerator` 实现 `ICaptchaGenerator`，`ValidateCodeAsync` 校验。
 - 安全：`SafeUrlEncoder` 对 URL 中的用户名/密码做编解码。
-- 扩展方法：`ClaimsPrincipalExtensions`（`GetOrganizeUnitId()`、`GetOrganizeUnitCode()`、`GetUserName()`、`GetRoles()` 等；`GetUserId()` 来自 `Beginor.AppFx` 包，不在此定义）、`DistributedCacheExtensions`（`IDistributedCache` 的 JSON 序列化读写；用户声明缓存见 `src/Api/Authorization/DistributedCacheExtensions.cs`）。
+- 扩展方法：`ClaimsPrincipalExtensions`（`GetOrganizeUnitIds()`、`GetOrganizeUnitCodes()`、`GetUserName()`、`GetRoles()` 等；`GetUserId()` 来自 `Beginor.AppFx` 包，不在此定义）、`DistributedCacheExtensions`（`IDistributedCache` 的 JSON 序列化读写；用户声明缓存见 `src/Api/Authorization/DistributedCacheExtensions.cs`）。
 
 ## 常量与格式
 

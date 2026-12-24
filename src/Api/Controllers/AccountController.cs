@@ -217,15 +217,18 @@ public partial class AccountController(
             new Claim(ClaimTypes.Name, user.UserName!)
         );
         // save profile claims from user entity to cache;
-        var claimsToCache = new List<Claim> {
-            new (AppClaimTypes.OrganizeUnitId, user.OrganizeUnit.Id.ToString()),
-            new (AppClaimTypes.OrganizeUnitCode, user.OrganizeUnit.Code ?? string.Empty),
-            new (ClaimTypes.Surname, user.Surname ?? string.Empty),
+        var claimsToCache = new List<Claim>();
+        foreach (var unit in user.OrganizeUnits) {
+            claimsToCache.Add(new Claim(AppClaimTypes.OrganizeUnitId, unit.Id.ToString()));
+            claimsToCache.Add(new Claim(AppClaimTypes.OrganizeUnitCode, unit.Code ?? string.Empty));
+        }
+        claimsToCache.AddRange(new[] {
+            new Claim(ClaimTypes.Surname, user.Surname ?? string.Empty),
             new (ClaimTypes.GivenName, user.GivenName ?? string.Empty),
             new (ClaimTypes.DateOfBirth, user.DateOfBirth ?? "1970-1-1"),
-            new (ClaimTypes.Gender, user.Gender ?? "保密"),
-            new (ClaimTypes.StreetAddress, user.StreetAddress ?? string.Empty)
-        };
+            new Claim(ClaimTypes.Gender, user.Gender ?? "保密"),
+            new Claim(ClaimTypes.StreetAddress, user.StreetAddress ?? string.Empty)
+        });
         // role as claim;
         var roles = await userMgr.GetRolesAsync(user);
         // add role and role claims;

@@ -25,22 +25,22 @@ public partial class AppOrganizeUnitRepository(
         ClaimsPrincipal user,
         CancellationToken token = default
     ) {
-        var userUnitId = user.GetOrganizeUnitId();
-        var unitId = userUnitId;
+        var userUnitIds = user.GetOrganizeUnitIds();
+        var unitIds = userUnitIds;
         if (model.OrganizeUnitId.HasValue) {
             var value = model.OrganizeUnitId.Value;
-            var canView = await CanViewOrganizeUnitAsync(userUnitId, value, token);
+            var canView = await CanViewOrganizeUnitAsync(userUnitIds, value, token);
             if (!canView) {
-                throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {unitId}");
+                throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {value}");
             }
-            unitId = value;
+            unitIds = new[] { value };
         }
         var conn = session.Connection;
         var sql = @"
             with recursive cte as (
                 select p.id, p.parent_id, p.code, p.name, p.description, p.sequence, 0 as level, true as expand
                 from public.app_organize_units p
-                where p.is_deleted = false and p.id = @unitId
+                where p.is_deleted = false and p.id = any(@unitIds)
                 union all
                 select c.id, c.parent_id,c.code,c.name,c.description,c.sequence, (cte.level + 1) as level, false as expand
                 from public.app_organize_units c
@@ -51,7 +51,7 @@ public partial class AppOrganizeUnitRepository(
             from cte a
             order by a.parent_id, a.sequence;
         ";
-        var models = await conn.QueryAsync<AppOrganizeUnitEntity>(sql, new { unitId });
+        var models = await conn.QueryAsync<AppOrganizeUnitEntity>(sql, new { unitIds });
         var result = new PaginatedResponseModel<AppOrganizeUnitModel> {
             Data = models.Select(x => x.ToModel()).ToList()
         };
@@ -73,7 +73,7 @@ public partial class AppOrganizeUnitRepository(
         if (entity == null) {
             throw new InvalidOperationException($"Organize unit {id} does not exist!");
         }
-        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitId(), id, token);
+        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitIds(), id, token);
         if (!canView) {
             throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {id}");
         }
@@ -89,7 +89,7 @@ public partial class AppOrganizeUnitRepository(
         if (entity == null) {
             return;
         }
-        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitId(), id, token);
+        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitIds(), id, token);
         if (!canView) {
             throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {id}");
         }
@@ -115,17 +115,19 @@ public partial class AppOrganizeUnitRepository(
             }
             parentId = parsedParentId;
         }
-        var userUnitId = user.GetOrganizeUnitId();
+        var userUnitIds = user.GetOrganizeUnitIds();
         if (parentId.HasValue) {
-            var canView = await CanViewOrganizeUnitAsync(userUnitId, parentId.Value, token);
+            var canView = await CanViewOrganizeUnitAsync(userUnitIds, parentId.Value, token);
             if (!canView) {
                 throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {parentId}");
             }
         }
         else {
             // Only users under a root unit can create a new root unit;
-            var userUnit = await session.GetAsync<AppOrganizeUnitEntity>(userUnitId, token);
-            if (userUnit == null || userUnit.ParentId != null) {
+            var userUnits = await session.Query<AppOrganizeUnitEntity>()
+                .Where(x => userUnitIds.Contains(x.Id))
+                .ToListAsync(token);
+            if (!userUnits.Any(x => x.ParentId == null)) {
                 throw new InvalidOperationException($"User {user.GetUserName()} can not create root organize unit");
             }
         }
@@ -172,7 +174,7 @@ public partial class AppOrganizeUnitRepository(
         if (entity == null) {
             throw new InvalidOperationException($"组织单元 {id} 不存在！");
         }
-        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitId(), entity.Id, token);
+        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitIds(), entity.Id, token);
         if (!canView) {
             throw new InvalidOperationException($"User {user.GetUserName()} can not access organize unit {entity.Id}");
         }
@@ -219,13 +221,56 @@ public partial class AppOrganizeUnitRepository(
         return entities.Select(x => x.ToModel()).ToList();
     }
 
-    public async Task<bool> CanViewOrganizeUnitAsync(
+    public Task<bool> CanViewOrganizeUnitAsync(
         long userUnitId,
         long unitId,
         CancellationToken token = default
     ) {
+        return CanViewOrganizeUnitAsync(new[] { userUnitId }, unitId, token);
+    }
+
+    public async Task<bool> CanViewOrganizeUnitAsync(
+        IEnumerable<long> userUnitIds,
+        long unitId,
+        CancellationToken token = default
+    ) {
         var units = await QueryUnitPathAsync(unitId, token);
-        return units.Any(unit => unit.Id == userUnitId);
+        var idSet = userUnitIds.ToHashSet();
+        return units.Any(unit => idSet.Contains(unit.Id));
+    }
+
+    public async Task<long[]> QuerySubtreeIdsAsync(
+        IEnumerable<long> unitIds,
+        CancellationToken token = default
+    ) {
+        var sql = @"
+            with recursive cte as (
+                select c.id
+                from public.app_organize_units c
+                where c.is_deleted = false and c.id = any(@unitIds)
+                union all
+                select c.id
+                from public.app_organize_units c
+                inner join cte on cte.id = c.parent_id
+                where c.is_deleted = false
+            ) select id from cte
+        ";
+        var conn = session.Connection;
+        var ids = await conn.QueryAsync<long>(sql, new { unitIds = unitIds.ToArray() });
+        return ids.ToArray();
+    }
+
+    public async Task<IList<AppOrganizeUnitEntity>> GetEntitiesByIdsAsync(
+        IEnumerable<long> unitIds,
+        CancellationToken token = default
+    ) {
+        var idArray = unitIds.ToArray();
+        if (idArray.Length == 0) {
+            return new List<AppOrganizeUnitEntity>();
+        }
+        return await session.Query<AppOrganizeUnitEntity>()
+            .Where(x => idArray.Contains(x.Id))
+            .ToListAsync(token);
     }
 
     private async Task<IList<AppOrganizeUnitEntity>> QueryUnitPathAsync(
@@ -275,8 +320,7 @@ public partial class AppOrganizeUnitRepository(
         ClaimsPrincipal user,
         CancellationToken token = default
     ) {
-        var userOrgUnitId = user.GetOrganizeUnitId();
-        var canView = await CanViewOrganizeUnitAsync(userOrgUnitId, unit.Id, token);
+        var canView = await CanViewOrganizeUnitAsync(user.GetOrganizeUnitIds(), unit.Id, token);
         if (!canView) {
             throw new InvalidOperationException(
                 $"AppOrganize unit {unit.Id} is not allowed to access by user {user.GetUserName()}"

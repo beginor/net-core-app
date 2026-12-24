@@ -103,18 +103,18 @@ public class RolesController(
             if (currUser == null) {
                 return Forbid();
             }
-            var userUnit = currUser.OrganizeUnit!;
-            var unitCode = userUnit.Code;
+            var userUnitIds = currUser.OrganizeUnits.Select(x => x.Id).ToArray();
+            var unitIds = userUnitIds;
             if (model.OrganizeUnitId.HasValue) {
                 var unitId = model.OrganizeUnitId.Value;
-                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnit.Id, unitId, token);
+                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnitIds, unitId, token);
                 if (!canView) {
                     return BadRequest($"Can not view organize unit {unitId}");
                 }
-                var unit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
-                unitCode = unit.Code;
+                unitIds = new[] { unitId };
             }
-            model.OrganizeUnitCode = unitCode;
+            var units = await orgUnitRepo.GetEntitiesByIdsAsync(unitIds, token);
+            model.OrganizeUnitCodes = units.Select(x => x.Code ?? string.Empty).ToArray();
             var data = await identityRepo.SearchAsync(model, token);
             var result = new PaginatedResponseModel<AppRoleModel> {
                 Skip = model.Skip,

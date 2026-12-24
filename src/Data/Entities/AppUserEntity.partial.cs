@@ -1,3 +1,4 @@
+using System.Linq;
 using Beginor.AppFx.Core;
 using Beginor.NetCoreApp.Models;
 
@@ -24,7 +25,7 @@ partial class AppUserEntity {
             DateOfBirth = DateOfBirth,
             Gender = Gender,
             StreetAddress = StreetAddress,
-            OrganizeUnit = OrganizeUnit?.ToIdName(),
+            OrganizeUnits = OrganizeUnits.Select(x => x.ToIdName()).ToList(),
         };
     }
 
@@ -47,10 +48,7 @@ partial class AppUserEntity {
         entity.Gender = source.Gender;
         entity.StreetAddress = source.StreetAddress;
         entity.DisplayName = source.Surname + source.GivenName;
-        // Only replace OrganizeUnit when it actually changes, so a managed entity from the session is kept;
-        if (source.OrganizeUnit != null && (entity.OrganizeUnit == null || entity.OrganizeUnit.Id.ToString() != source.OrganizeUnit.Id)) {
-            entity.OrganizeUnit = AppOrganizeUnitEntity.FromIdName(source.OrganizeUnit);
-        }
+        // OrganizeUnits is managed by the caller, so it is not mapped here;
         return entity;
     }
 

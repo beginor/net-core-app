@@ -59,6 +59,21 @@ public class UsersController(
             if (!result.Succeeded) {
                 return BadRequest(result.GetErrorsString());
             }
+            // assign organize units to new created user;
+            var unitIds = ParseOrganizeUnitIds(model.OrganizeUnits);
+            if (unitIds.Length > 0) {
+                var units = await orgUnitRepo.GetEntitiesByIdsAsync(unitIds, token);
+                if (units.Count != unitIds.Length) {
+                    return BadRequest("Some organize units do not exist!");
+                }
+                foreach (var unit in units) {
+                    user.OrganizeUnits.Add(unit);
+                }
+                result = await userMgr.UpdateAsync(user);
+                if (!result.Succeeded) {
+                    return BadRequest(result.GetErrorsString());
+                }
+            }
             // add default roles to new created user;
             var defaultRoles = await roleMgr.Roles
                 .Where(r => r.IsDefault == true)
@@ -126,18 +141,18 @@ public class UsersController(
             if (currUser == null) {
                 return Forbid();
             }
-            var userUnit = currUser.OrganizeUnit!;
-            var unitCode = userUnit.Code ?? string.Empty;
+            var userUnitIds = currUser.OrganizeUnits.Select(x => x.Id).ToArray();
+            var unitIds = userUnitIds;
             if (model.OrganizeUnitId.HasValue) {
                 var unitId = model.OrganizeUnitId.Value;
-                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnit.Id, unitId, token);
+                var canView = await orgUnitRepo.CanViewOrganizeUnitAsync(userUnitIds, unitId, token);
                 if (!canView) {
                     return BadRequest($"Can not view organize unit {unitId}");
                 }
-                var unit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
-                unitCode = unit.Code ?? string.Empty;
+                unitIds = new[] { unitId };
             }
-            query = query.Where(u => u.OrganizeUnit.Code!.StartsWith(unitCode));
+            var subtreeIds = await orgUnitRepo.QuerySubtreeIdsAsync(unitIds, token);
+            query = query.Where(u => u.OrganizeUnits.Any(ou => subtreeIds.Contains(ou.Id)));
             var total = query.LongCount();
             if (model.SortBy != null) {
                 var sortInfo = model.SortBy.Split(
@@ -211,9 +226,16 @@ public class UsersController(
             if (user == null) {
                 return NotFound();
             }
-            if (model.OrganizeUnit != null && user.OrganizeUnit != null && model.OrganizeUnit.Id != user.OrganizeUnit.Id.ToString()) {
-                var unitId = long.Parse(model.OrganizeUnit.Id!);
-                user.OrganizeUnit = await orgUnitRepo.GetEntityByIdAsync(unitId, User, token);
+            if (model.OrganizeUnits != null) {
+                var unitIds = ParseOrganizeUnitIds(model.OrganizeUnits);
+                var units = await orgUnitRepo.GetEntitiesByIdsAsync(unitIds, token);
+                if (units.Count != unitIds.Length) {
+                    return BadRequest("Some organize units do not exist!");
+                }
+                user.OrganizeUnits.Clear();
+                foreach (var unit in units) {
+                    user.OrganizeUnits.Add(unit);
+                }
             }
             user = AppUserEntity.FromModel(model, user);
             var result = await userMgr.UpdateAsync(user);
@@ -445,6 +467,19 @@ public class UsersController(
             logger.LogError(ex, $"Can not remove user {id} from role {roleNames} .", ex);
             return this.InternalServerError(ex);
         }
+    }
+
+    private static long[] ParseOrganizeUnitIds(IList<StringIdNameEntity>? organizeUnits) {
+        if (organizeUnits == null) {
+            return Array.Empty<long>();
+        }
+        var ids = new List<long>();
+        foreach (var item in organizeUnits) {
+            if (!string.IsNullOrEmpty(item.Id) && long.TryParse(item.Id, out var id)) {
+                ids.Add(id);
+            }
+        }
+        return ids.Distinct().ToArray();
     }
 
 }

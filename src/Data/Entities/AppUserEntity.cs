@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NHibernate.Mapping.Attributes;
 
 using NHIdentityUser = NHibernate.AspNetCore.Identity.IdentityUser;
@@ -18,8 +19,11 @@ public partial class AppUserEntity : NHIdentityUser {
     [Property(Column = "login_count", Type = "int", NotNull = true)]
     public virtual int LoginCount { get; set; }
 
-    [ManyToOne(Name = "OrganizeUnit", Column = "organize_unit_id", ClassType = typeof(AppOrganizeUnitEntity), NotNull = true, NotFound = NotFoundMode.Exception)]
-    public virtual AppOrganizeUnitEntity OrganizeUnit { get; set; } = null!;
+    /// <summary>用户所属的组织单元</summary>
+    [Bag(2, Name = nameof(OrganizeUnits), Table = "app_user_organize_units", Lazy = CollectionLazy.False)]
+    [Key(3, Column = "user_id")]
+    [ManyToMany(4, ClassType = typeof(AppOrganizeUnitEntity), Column = "organize_unit_id")]
+    public virtual IList<AppOrganizeUnitEntity> OrganizeUnits { get; set; } = new List<AppOrganizeUnitEntity>();
 
     [Property(Name = nameof(DisplayName), Column = "display_name", Type = "string", NotNull = false, Length = 64)]
     public virtual string? DisplayName { get; set; }

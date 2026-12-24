@@ -8,7 +8,6 @@ CREATE TABLE IF NOT EXISTS public.app_users
     created_at timestamp without time zone NOT NULL DEFAULT now(),
     last_login timestamp without time zone,
     login_count integer NOT NULL DEFAULT 0,
-    organize_unit_id bigint NOT NULL DEFAULT 0,
     display_name character varying(64) COLLATE pg_catalog."default",
     surname character varying(32) COLLATE pg_catalog."default",
     given_name character varying(32) COLLATE pg_catalog."default",
@@ -41,9 +40,6 @@ COMMENT ON COLUMN public.app_users.last_login
 
 COMMENT ON COLUMN public.app_users.login_count
     IS '登录次数';
-
-COMMENT ON COLUMN public.app_users.organize_unit_id
-    IS '组织单元ID';
 
 COMMENT ON COLUMN public.app_users.display_name
     IS '显示名称';
